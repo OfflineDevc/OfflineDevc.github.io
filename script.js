@@ -31,7 +31,7 @@ function storeTheme(theme) {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // 0. Hero Ultra-Smooth Fluid Water Canvas (60/120fps Sprite-Cached Physics)
+  // 0. Hero Interactive Cyber-Mesh & Sonar Water Ripple Canvas
   const heroEl = document.querySelector('.hero');
   if (heroEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const canvas = document.createElement('canvas');
@@ -39,42 +39,19 @@ document.addEventListener('DOMContentLoaded', () => {
     heroEl.insertBefore(canvas, heroEl.firstChild);
     const ctx = canvas.getContext('2d', { alpha: true });
 
-    const SPACING = 22;
+    const SPACING = 28;
     let width = 0;
     let height = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let dots = [];
-
-    // Pre-rendered soft dot sprites (light & dark) for ultra-fast silky rendering
-    const makeDotSprite = (rgb) => {
-      const s = 32;
-      const off = document.createElement('canvas');
-      off.width = s;
-      off.height = s;
-      const octx = off.getContext('2d');
-      const g = octx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-      g.addColorStop(0, `rgba(${rgb}, 1)`);
-      g.addColorStop(0.35, `rgba(${rgb}, 0.85)`);
-      g.addColorStop(0.7, `rgba(${rgb}, 0.18)`);
-      g.addColorStop(1, `rgba(${rgb}, 0)`);
-      octx.fillStyle = g;
-      octx.fillRect(0, 0, s, s);
-      return off;
-    };
-
-    const sprites = {
-      light: makeDotSprite('26, 26, 26'),
-      dark: makeDotSprite('240, 243, 246')
-    };
+    let nodes = [];
 
     const pointer = {
       x: -9999, y: -9999,
       tx: -9999, ty: -9999,
-      vx: 0, vy: 0,
       active: false,
       strength: 0
     };
-    const waves = [];
+    const pings = [];
 
     const isDarkTheme = () => {
       const attr = document.documentElement.getAttribute('data-theme');
@@ -90,9 +67,9 @@ document.addEventListener('DOMContentLoaded', () => {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      dots = [];
-      const cols = Math.ceil(width / SPACING) + 2;
-      const rows = Math.ceil(height / SPACING) + 2;
+      nodes = [];
+      const cols = Math.ceil(width / SPACING) + 1;
+      const rows = Math.ceil(height / SPACING) + 1;
       const offsetX = (width - (cols - 1) * SPACING) * 0.5;
       const offsetY = (height - (rows - 1) * SPACING) * 0.5;
 
@@ -100,11 +77,12 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let c = 0; c < cols; c++) {
           const ox = offsetX + c * SPACING;
           const oy = offsetY + r * SPACING;
-          dots.push({
+          nodes.push({
             ox, oy,
             x: ox, y: oy,
             vx: 0, vy: 0,
-            phase: c * 0.28 + r * 0.22
+            col: c, row: r,
+            phase: c * 0.32 + r * 0.24
           });
         }
       }
@@ -126,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
         pointer.y = pointer.ty;
       }
       pointer.active = true;
-      heroEl.classList.add('is-hovering');
     });
 
     heroEl.addEventListener('mousemove', (e) => {
@@ -138,17 +115,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     heroEl.addEventListener('mouseleave', () => {
       pointer.active = false;
-      heroEl.classList.remove('is-hovering');
     });
 
     heroEl.addEventListener('mousedown', (e) => {
       const rect = heroEl.getBoundingClientRect();
-      waves.push({
+      pings.push({
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
         radius: 0,
-        speed: 360,
-        maxRadius: Math.max(width, height) * 1.05
+        speed: 420,
+        maxRadius: Math.max(width, height) * 0.95
       });
     });
 
@@ -160,147 +136,152 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Framerate-independent exponential smoothing for pointer
-      const prevPx = pointer.x;
-      const prevPy = pointer.y;
-      const lerpFactor = 1 - Math.exp(-12 * dt);
-      pointer.x += (pointer.tx - pointer.x) * lerpFactor;
-      pointer.y += (pointer.ty - pointer.y) * lerpFactor;
-      pointer.vx = (pointer.x - prevPx) / Math.max(dt, 0.001);
-      pointer.vy = (pointer.y - prevPy) / Math.max(dt, 0.001);
-      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * (1 - Math.exp(-7 * dt));
+      // Smooth pointer tracking
+      const lerp = 1 - Math.exp(-14 * dt);
+      pointer.x += (pointer.tx - pointer.x) * lerp;
+      pointer.y += (pointer.ty - pointer.y) * lerp;
+      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * (1 - Math.exp(-8 * dt));
 
       const dark = isDarkTheme();
-      const rgb = dark ? '240, 243, 246' : '26, 26, 26';
-      const sprite = dark ? sprites.dark : sprites.light;
+      const baseRgb = dark ? '226, 232, 240' : '26, 26, 26';
+      const accentRgb = dark ? '74, 222, 128' : '22, 163, 74'; // subtle cyber-terminal emerald accent
 
-      // Liquid ambient caustics when idle + smooth cursor glow
-      const idleAlpha = (1 - pointer.strength * 0.35);
-      const blob1X = width * (0.18 + Math.sin(t * 0.35) * 0.06);
-      const blob1Y = height * (0.45 + Math.cos(t * 0.28) * 0.12);
-      const g1 = ctx.createRadialGradient(blob1X, blob1Y, 0, blob1X, blob1Y, 340);
-      g1.addColorStop(0, `rgba(${rgb}, ${(0.055 * idleAlpha).toFixed(4)})`);
-      g1.addColorStop(0.6, `rgba(${rgb}, ${(0.018 * idleAlpha).toFixed(4)})`);
-      g1.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, width, height);
-
-      const blob2X = width * (0.82 + Math.cos(t * 0.31) * 0.06);
-      const blob2Y = height * (0.55 + Math.sin(t * 0.26) * 0.12);
-      const g2 = ctx.createRadialGradient(blob2X, blob2Y, 0, blob2X, blob2Y, 340);
-      g2.addColorStop(0, `rgba(${rgb}, ${(0.055 * idleAlpha).toFixed(4)})`);
-      g2.addColorStop(0.6, `rgba(${rgb}, ${(0.018 * idleAlpha).toFixed(4)})`);
-      g2.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, width, height);
-
-      if (pointer.strength > 0.01) {
-        const gp = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 260);
-        gp.addColorStop(0, `rgba(${rgb}, ${(0.065 * pointer.strength).toFixed(4)})`);
-        gp.addColorStop(0.5, `rgba(${rgb}, ${(0.024 * pointer.strength).toFixed(4)})`);
-        gp.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = gp;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // Advance & render soft water wave rings
-      for (let i = waves.length - 1; i >= 0; i--) {
-        const w = waves[i];
-        w.radius += w.speed * dt;
-        const progress = w.radius / w.maxRadius;
+      // Advance pings & draw crisp sonar/water concentric rings
+      for (let i = pings.length - 1; i >= 0; i--) {
+        const p = pings[i];
+        p.radius += p.speed * dt;
+        const progress = p.radius / p.maxRadius;
         if (progress >= 1) {
-          waves.splice(i, 1);
+          pings.splice(i, 1);
           continue;
         }
-        const fade = Math.pow(1 - progress, 2.2);
-        const band = 90;
-        const wg = ctx.createRadialGradient(
-          w.x, w.y, Math.max(0, w.radius - band),
-          w.x, w.y, w.radius + band
-        );
-        wg.addColorStop(0, `rgba(${rgb}, 0)`);
-        wg.addColorStop(0.48, `rgba(${rgb}, ${(fade * 0.095).toFixed(4)})`);
-        wg.addColorStop(0.56, `rgba(${rgb}, ${(fade * 0.045).toFixed(4)})`);
-        wg.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = wg;
+        const fade = Math.pow(1 - progress, 1.8);
+
+        // Primary crisp ripple ring
+        ctx.strokeStyle = `rgba(${accentRgb}, ${(fade * 0.35).toFixed(3)})`;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.arc(w.x, w.y, w.radius + band, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Secondary trailing echo ring
+        if (p.radius > 28) {
+          ctx.strokeStyle = `rgba(${baseRgb}, ${(fade * 0.16).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius - 28, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
 
-      // Framerate-independent spring-damper physics + sprite blitting
-      const stiffness = 68;
-      const damp = Math.exp(-7.5 * dt);
-      const halfW = width * 0.5;
-      const edgeScale = width * 0.45;
-      const hasWaves = waves.length > 0;
+      // Update node positions with smooth harmonic wave + cursor/ping physics
+      const stiffness = 95;
+      const damp = Math.exp(-8.5 * dt);
+      const activeNodes = [];
+      const hasPings = pings.length > 0;
       const pActive = pointer.strength > 0.01;
 
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
+      // Subtle idle cyber-wave sweeping across the hero
+      const sweepX = ((t * 140) % (width + 400)) - 200;
 
-        // Flowing harmonic water surface drift
-        const driftX = Math.sin(t * 0.85 + d.phase) * 2.0 + Math.cos(t * 0.45 - d.phase * 0.5) * 1.0;
-        const driftY = Math.cos(t * 0.75 + d.phase * 1.15) * 2.0;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
 
-        let fx = (d.ox + driftX - d.x) * stiffness;
-        let fy = (d.oy + driftY - d.y) * stiffness;
+        // Gentle water-surface harmonic motion
+        const waveY = Math.sin(t * 1.1 + n.phase) * 1.6;
+        const waveX = Math.cos(t * 0.9 + n.phase * 0.8) * 1.2;
+
+        let fx = (n.ox + waveX - n.x) * stiffness;
+        let fy = (n.oy + waveY - n.y) * stiffness;
         let energy = 0;
 
-        // Smooth fluid wake & gentle displacement around pointer
-        if (pActive) {
-          const dx = d.x - pointer.x;
-          const dy = d.y - pointer.y;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < 48400 && distSq > 0.01) { // 220px radius
-            const dist = Math.sqrt(distSq);
-            const norm = 1 - dist / 220;
-            const smooth = norm * norm * (3 - 2 * norm); // cubic smoothstep
-            const push = smooth * 260 * pointer.strength;
-            fx += (dx / dist) * push + pointer.vx * smooth * 0.045;
-            fy += (dy / dist) * push + pointer.vy * smooth * 0.045;
-            energy = Math.max(energy, smooth * pointer.strength);
-          }
+        // Subtle idle horizontal sweep highlight
+        const sweepDist = Math.abs(n.ox - sweepX);
+        if (sweepDist < 120) {
+          energy = Math.max(energy, (1 - sweepDist / 120) * 0.25);
         }
 
-        // Multi-crest water wave packet impulse
-        if (hasWaves) {
-          for (let j = 0; j < waves.length; j++) {
-            const w = waves[j];
-            const dx = d.x - w.x;
-            const dy = d.y - w.y;
-            const distSq = dx * dx + dy * dy;
-            const rMax = w.radius + 95;
-            if (distSq < rMax * rMax && distSq > 0.01) {
-              const dist = Math.sqrt(distSq);
-              const delta = dist - w.radius;
-              if (Math.abs(delta) < 95) {
-                const life = Math.pow(1 - w.radius / w.maxRadius, 1.6);
-                const envelope = Math.exp(-(delta * delta) / (2 * 34 * 34));
-                const crest = Math.cos(delta * 0.055) * envelope;
-                const force = crest * life * 520;
-                fx += (dx / dist) * force;
-                fy += (dy / dist) * force;
-                energy = Math.max(energy, envelope * life);
-              }
+        // Cursor field: smooth radial push + node activation
+        if (pActive) {
+          const dx = n.x - pointer.x;
+          const dy = n.y - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 28900 && distSq > 0.01) { // 170px radius
+            const dist = Math.sqrt(distSq);
+            const norm = 1 - dist / 170;
+            const smooth = norm * norm * (3 - 2 * norm);
+            const push = smooth * 180 * pointer.strength;
+            fx += (dx / dist) * push;
+            fy += (dy / dist) * push;
+            energy = Math.max(energy, smooth * pointer.strength);
+            if (dist < 135) {
+              activeNodes.push({ n, norm: (1 - dist / 135) * pointer.strength });
             }
           }
         }
 
-        d.vx = (d.vx + fx * dt) * damp;
-        d.vy = (d.vy + fy * dt) * damp;
-        d.x += d.vx * dt;
-        d.y += d.vy * dt;
+        // Click sonar/water ripple wave impulse
+        if (hasPings) {
+          for (let j = 0; j < pings.length; j++) {
+            const p = pings[j];
+            const dx = n.x - p.x;
+            const dy = n.y - p.y;
+            const dist = Math.hypot(dx, dy);
+            const delta = dist - p.radius;
+            if (Math.abs(delta) < 55 && dist > 0.01) {
+              const life = 1 - p.radius / p.maxRadius;
+              const crest = Math.cos((delta / 55) * Math.PI * 0.5) * life;
+              fx += (dx / dist) * crest * 420;
+              fy += (dy / dist) * crest * 420;
+              energy = Math.max(energy, Math.abs(crest));
+            }
+          }
+        }
 
-        const edgeFade = Math.min(1, Math.abs(d.ox - halfW) / edgeScale);
-        const alpha = Math.min(0.48, 0.045 + edgeFade * 0.095 + energy * 0.30);
-        const size = 3.2 + energy * 3.6;
-
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(sprite, d.x - size * 0.5, d.y - size * 0.5, size, size);
+        n.vx = (n.vx + fx * dt) * damp;
+        n.vy = (n.vy + fy * dt) * damp;
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        n._energy = energy;
       }
 
-      ctx.globalAlpha = 1;
+      // Draw crisp cyber-mesh connection lines around cursor
+      if (activeNodes.length > 1) {
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < activeNodes.length; i++) {
+          const a = activeNodes[i];
+          for (let j = i + 1; j < activeNodes.length; j++) {
+            const b = activeNodes[j];
+            const dx = a.n.x - b.n.x;
+            const dy = a.n.y - b.n.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 2600) { // ~51px max link
+              const linkAlpha = Math.min(a.norm, b.norm) * (1 - d2 / 2600) * 0.28;
+              ctx.strokeStyle = `rgba(${accentRgb}, ${linkAlpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(a.n.x, a.n.y);
+              ctx.lineTo(b.n.x, b.n.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      // Draw crisp dots (zero muddy blobs)
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const e = n._energy;
+        const r = 1.05 + e * 1.1;
+        const isLit = e > 0.35;
+        const color = isLit ? accentRgb : baseRgb;
+        const alpha = 0.08 + e * 0.42;
+
+        ctx.fillStyle = `rgba(${color}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       requestAnimationFrame(render);
     };
 
