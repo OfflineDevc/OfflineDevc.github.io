@@ -79,6 +79,25 @@ document.addEventListener('DOMContentLoaded', () => {
     heroEl.addEventListener('mouseleave', () => {
       heroEl.classList.remove('is-hovering');
     });
+
+    // Water-like ripple burst on click inside Hero
+    heroEl.addEventListener('mousedown', (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Primary ripple + subtle secondary echo ring
+      [0, 120].forEach((delay) => {
+        setTimeout(() => {
+          const ripple = document.createElement('span');
+          ripple.className = 'hero-ripple';
+          ripple.style.left = `${x}px`;
+          ripple.style.top = `${y}px`;
+          heroEl.appendChild(ripple);
+          ripple.addEventListener('animationend', () => ripple.remove());
+        }, delay);
+      });
+    });
   }
 
   // 1. Theme Toggle Logic
