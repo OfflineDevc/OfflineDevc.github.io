@@ -31,73 +31,214 @@ function storeTheme(theme) {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // 0. Hero Interactive Dotted Spotlight & Ambient Edge Gradient
+  // 0. Hero Fluid Water Canvas (Smooth Dot Physics, Liquid Idle & Click Waves)
   const heroEl = document.querySelector('.hero');
-  if (heroEl) {
-    let targetX = heroEl.clientWidth * 0.5;
-    let targetY = heroEl.clientHeight * 0.5;
-    let currentX = targetX;
-    let currentY = targetY;
-    let rafId = null;
+  if (heroEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-water-canvas';
+    heroEl.insertBefore(canvas, heroEl.firstChild);
+    const ctx = canvas.getContext('2d');
 
-    const animateSpotlight = () => {
-      currentX += (targetX - currentX) * 0.14;
-      currentY += (targetY - currentY) * 0.14;
-      heroEl.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
-      heroEl.style.setProperty('--my', `${currentY.toFixed(1)}px`);
+    const SPACING = 24;
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dots = [];
 
-      if (Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
-        rafId = requestAnimationFrame(animateSpotlight);
-      } else {
-        rafId = null;
+    const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false, strength: 0 };
+    const waves = [];
+
+    const isDarkTheme = () => {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr) return attr === 'dark';
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    };
+
+    const buildGrid = () => {
+      width = heroEl.clientWidth;
+      height = heroEl.clientHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      dots = [];
+      const cols = Math.ceil(width / SPACING) + 1;
+      const rows = Math.ceil(height / SPACING) + 1;
+      const offsetX = (width - (cols - 1) * SPACING) * 0.5;
+      const offsetY = (height - (rows - 1) * SPACING) * 0.5;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const ox = offsetX + c * SPACING;
+          const oy = offsetY + r * SPACING;
+          dots.push({ ox, oy, x: ox, y: oy, vx: 0, vy: 0, phase: (c * 0.35 + r * 0.25) });
+        }
       }
     };
 
+    buildGrid();
+    if (window.ResizeObserver) {
+      new ResizeObserver(buildGrid).observe(heroEl);
+    } else {
+      window.addEventListener('resize', buildGrid);
+    }
+
     heroEl.addEventListener('mouseenter', (e) => {
       const rect = heroEl.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-      targetY = e.clientY - rect.top;
-      currentX = targetX;
-      currentY = targetY;
-      heroEl.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
-      heroEl.style.setProperty('--my', `${currentY.toFixed(1)}px`);
+      pointer.tx = e.clientX - rect.left;
+      pointer.ty = e.clientY - rect.top;
+      if (pointer.x < -1000) {
+        pointer.x = pointer.tx;
+        pointer.y = pointer.ty;
+      }
+      pointer.active = true;
       heroEl.classList.add('is-hovering');
     });
 
     heroEl.addEventListener('mousemove', (e) => {
       const rect = heroEl.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-      targetY = e.clientY - rect.top;
-      if (!heroEl.classList.contains('is-hovering')) {
-        heroEl.classList.add('is-hovering');
-      }
-      if (!rafId) {
-        rafId = requestAnimationFrame(animateSpotlight);
-      }
+      pointer.tx = e.clientX - rect.left;
+      pointer.ty = e.clientY - rect.top;
+      pointer.active = true;
     });
 
     heroEl.addEventListener('mouseleave', () => {
+      pointer.active = false;
       heroEl.classList.remove('is-hovering');
     });
 
-    // Water-like ripple burst on click inside Hero
     heroEl.addEventListener('mousedown', (e) => {
       const rect = heroEl.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      // Primary ripple + subtle secondary echo ring
-      [0, 120].forEach((delay) => {
-        setTimeout(() => {
-          const ripple = document.createElement('span');
-          ripple.className = 'hero-ripple';
-          ripple.style.left = `${x}px`;
-          ripple.style.top = `${y}px`;
-          heroEl.appendChild(ripple);
-          ripple.addEventListener('animationend', () => ripple.remove());
-        }, delay);
+      waves.push({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        radius: 0,
+        speed: 440,
+        maxRadius: Math.max(width, height) * 0.95,
+        strength: 16
       });
     });
+
+    let lastTime = performance.now();
+    const render = (now) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.033);
+      lastTime = now;
+      const t = now * 0.001;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Smooth pointer interpolation
+      pointer.x += (pointer.tx - pointer.x) * 0.16;
+      pointer.y += (pointer.ty - pointer.y) * 0.16;
+      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.1;
+
+      const dark = isDarkTheme();
+      const rgb = dark ? '240, 243, 246' : '26, 26, 26';
+
+      // Soft liquid spotlight gradient following pointer
+      if (pointer.strength > 0.01) {
+        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 260);
+        grad.addColorStop(0, `rgba(${rgb}, ${(0.065 * pointer.strength).toFixed(4)})`);
+        grad.addColorStop(0.55, `rgba(${rgb}, ${(0.025 * pointer.strength).toFixed(4)})`);
+        grad.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Advance & draw smooth water waves
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        w.radius += w.speed * dt;
+        const progress = w.radius / w.maxRadius;
+        if (progress >= 1) {
+          waves.splice(i, 1);
+          continue;
+        }
+        const alpha = (1 - progress) * (1 - progress) * 0.14;
+        const ringWidth = 70;
+        const wg = ctx.createRadialGradient(
+          w.x, w.y, Math.max(0, w.radius - ringWidth),
+          w.x, w.y, w.radius + ringWidth
+        );
+        wg.addColorStop(0, `rgba(${rgb}, 0)`);
+        wg.addColorStop(0.5, `rgba(${rgb}, ${alpha.toFixed(4)})`);
+        wg.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.radius + ringWidth, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Update & draw fluid dot grid
+      const spring = 120;
+      const damping = 0.84;
+
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+
+        // Gentle liquid idle drift
+        const idleX = Math.sin(t * 0.9 + d.phase) * 1.4;
+        const idleY = Math.cos(t * 0.8 + d.phase * 1.2) * 1.4;
+
+        let fx = (d.ox + idleX - d.x) * spring;
+        let fy = (d.oy + idleY - d.y) * spring;
+        let energy = 0;
+
+        // Cursor fluid repulsion + spotlight proximity
+        if (pointer.strength > 0.01) {
+          const dx = d.x - pointer.x;
+          const dy = d.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          const influenceRadius = 210;
+          if (dist < influenceRadius && dist > 0.001) {
+            const norm = 1 - dist / influenceRadius;
+            const push = norm * norm * 420 * pointer.strength;
+            fx += (dx / dist) * push;
+            fy += (dy / dist) * push;
+            energy = Math.max(energy, norm * pointer.strength);
+          }
+        }
+
+        // Click water wave impulse on dots
+        for (let j = 0; j < waves.length; j++) {
+          const w = waves[j];
+          const dx = d.x - w.x;
+          const dy = d.y - w.y;
+          const dist = Math.hypot(dx, dy);
+          const band = 55;
+          const delta = Math.abs(dist - w.radius);
+          if (delta < band && dist > 0.001) {
+            const life = 1 - w.radius / w.maxRadius;
+            const waveShape = Math.cos((delta / band) * Math.PI * 0.5);
+            const force = waveShape * life * 680;
+            fx += (dx / dist) * force;
+            fy += (dy / dist) * force;
+            energy = Math.max(energy, waveShape * life);
+          }
+        }
+
+        d.vx = (d.vx + fx * dt) * damping;
+        d.vy = (d.vy + fy * dt) * damping;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+
+        // Edge-weighted idle visibility + energy glow
+        const edgeFade = Math.min(1, Math.abs(d.ox - width * 0.5) / (width * 0.42));
+        const baseAlpha = 0.055 + edgeFade * 0.085;
+        const alpha = Math.min(0.42, baseAlpha + energy * 0.28);
+        const radius = 1.05 + energy * 1.15;
+
+        ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(render);
+    };
+
+    requestAnimationFrame(render);
   }
 
   // 1. Theme Toggle Logic
