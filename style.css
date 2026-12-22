@@ -1672,3 +1672,113 @@ blockquote p:last-child {
     flex: 1 1 100%;
   }
 }
+
+
+/* ── 9. WORLD-CLASS VISUAL POLISH: CARD SPOTLIGHT, PILLS, SYNTAX, REVEAL ── */
+.writeup-card {
+  position: relative;
+  overflow: hidden;
+  --cx: 50%;
+  --cy: 50%;
+}
+
+.writeup-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(320px circle at var(--cx) var(--cy), rgba(26, 26, 26, 0.055), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.writeup-card:hover::before {
+  opacity: 1;
+}
+
+.writeup-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .writeup-card::before {
+    background: radial-gradient(320px circle at var(--cx) var(--cy), rgba(240, 243, 246, 0.075), transparent 70%);
+  }
+}
+
+:root[data-theme="dark"] .writeup-card::before,
+html[data-theme="dark"] .writeup-card::before {
+  background: radial-gradient(320px circle at var(--cx) var(--cy), rgba(240, 243, 246, 0.075), transparent 70%);
+}
+
+/* Card Tech Pill Tags */
+.card-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  margin-bottom: 14px;
+}
+
+.card-tag-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 2px 7px;
+  letter-spacing: 0.02em;
+}
+
+/* Scroll Reveal Animation */
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Code Block Language Badge & Tasteful Syntax Highlighting */
+.writeup-content pre.has-lang-badge code {
+  padding-top: 38px;
+}
+
+.code-lang-badge {
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9CA3AF;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 2px 7px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.tok-method { color: #60A5FA; font-weight: 600; }
+.tok-header { color: #93C5FD; }
+.tok-key    { color: #7DD3FC; }
+.tok-str    { color: #86EFAC; }
+.tok-kw     { color: #F9A8D4; font-weight: 500; }
+.tok-comment{ color: #6B7280; font-style: italic; }

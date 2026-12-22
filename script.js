@@ -451,9 +451,75 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Code Block Copy Buttons
+  // 4. Code Block Language Badge, Syntax Highlighting & Copy Buttons
+  const escapeHtml = (str) => str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const highlightCode = (raw, lang) => {
+    const l = (lang || '').toLowerCase();
+    const lines = raw.split('\n');
+
+    if (l === 'http' || /^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|HTTP\/)/m.test(raw)) {
+      return lines.map(line => {
+        const esc = escapeHtml(line);
+        if (/^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s/.test(line)) {
+          return esc.replace(/^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)(\s+)(\S+)(\s+HTTP\/\S+)?/,
+            '<span class="tok-method">$1</span>$2<span class="tok-str">$3</span>$4');
+        }
+        if (/^HTTP\/\d/.test(line)) {
+          return esc.replace(/^(HTTP\/\S+)(\s+)(\d{3}.*)$/, '<span class="tok-method">$1</span>$2<span class="tok-str">$3</span>');
+        }
+        if (/^[A-Za-z0-9-]+:\s/.test(line)) {
+          return esc.replace(/^([A-Za-z0-9-]+)(:\s*)(.*)$/, '<span class="tok-header">$1</span>$2<span class="tok-str">$3</span>');
+        }
+        return esc;
+      }).join('\n');
+    }
+
+    if (l === 'json') {
+      return escapeHtml(raw)
+        .replace(/(&quot;|")([^"&]+)\1(?=\s*:)/g, '<span class="tok-key">"$2"</span>')
+        .replace(/:\s*(&quot;|")([^"]*)\1/g, ': <span class="tok-str">"$2"</span>');
+    }
+
+    if (l === 'sql') {
+      return escapeHtml(raw).replace(
+        /\b(SELECT|FROM|WHERE|UNION|CASE|WHEN|THEN|ELSE|END|AND|OR|NULL|TO_CHAR|SUBSTR|LENGTH|dual)\b/gi,
+        '<span class="tok-kw">$1</span>'
+      );
+    }
+
+    if (l === 'python' || l === 'bash' || l === 'shell') {
+      return lines.map(line => {
+        const esc = escapeHtml(line);
+        if (/^\s*#/.test(line)) return `<span class="tok-comment">${esc}</span>`;
+        return esc.replace(/\b(def|for|in|if|else|return|import|from|sudo|exiftool|nslookup|nmap|cat)\b/g, '<span class="tok-kw">$1</span>');
+      }).join('\n');
+    }
+
+    return escapeHtml(raw);
+  };
+
   const preBlocks = document.querySelectorAll('.writeup-content pre');
   preBlocks.forEach(pre => {
+    const code = pre.querySelector('code');
+    if (code) {
+      const cls = Array.from(code.classList).find(c => c.startsWith('language-'));
+      let lang = cls ? cls.replace('language-', '') : '';
+      const rawText = code.textContent || '';
+      if (!lang && /^(GET|POST|PUT|DELETE|HTTP\/)/m.test(rawText)) lang = 'http';
+      if (lang && lang !== 'text' && lang !== 'plaintext') {
+        pre.classList.add('has-lang-badge');
+        const badge = document.createElement('span');
+        badge.className = 'code-lang-badge';
+        badge.textContent = lang.toUpperCase();
+        pre.appendChild(badge);
+        code.innerHTML = highlightCode(rawText, lang);
+      }
+    }
+
     if (pre.querySelector('.copy-btn')) return;
 
     const copyBtn = document.createElement('button');
@@ -463,7 +529,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     copyBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const code = pre.querySelector('code');
       const textToCopy = code ? code.innerText : pre.innerText;
 
       navigator.clipboard.writeText(textToCopy).then(() => {
@@ -624,6 +689,78 @@ document.addEventListener('DOMContentLoaded', () => {
   toggleTopBtn();
   topBtn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // 9. Card Spotlight Glow, Tech Pill Tags & Staggered Scroll Reveal
+  const allCards = document.querySelectorAll('.writeup-card');
+  const skipTags = new Set([
+    'easy', 'medium', 'hard', 'apprentice', 'practitioner', 'expert',
+    'thm', 'portswigger', 'access-auth', 'business-logic', 'race-condition',
+    'injection', 'file-upload'
+  ]);
+  const tagLabels = {
+    'smb': 'SMB', 'rfi': 'RFI', 'ad': 'Active Directory', 'bloodhound': 'BloodHound',
+    'kerberoast': 'Kerberoasting', 'web': 'Web', 'privesc': 'PrivEsc', 'pivot': 'Pivoting',
+    'chisel': 'Chisel', 'tunnel': 'Tunneling', 'wordpress': 'WordPress', 'hydra': 'Hydra',
+    'nmap': 'Nmap', 'webdav': 'WebDAV', 'printspoofer': 'PrintSpoofer', 'snmp': 'SNMP',
+    'log-poisoning': 'Log Poisoning', 'bof': 'Buffer Overflow', 'buffer-overflow': 'x86 BOF',
+    'immunity-debugger': 'ImmunityDbg', 'sqli': 'SQLi', 'joomla': 'Joomla', 'yum': 'Sudo Yum',
+    'jenkins': 'Jenkins', 'docker': 'Docker', 'cve-2019-1388': 'CVE-2019-1388',
+    'uac-bypass': 'UAC Bypass', 'idor': 'IDOR', 'access-control': 'Access Control',
+    '2fa': '2FA Bypass', 'host-header': 'Host Header', 'workflow': 'Workflow',
+    'arbitrage': 'Arbitrage', 'mass-assignment': 'Mass Assignment', 'api': 'API',
+    'sspp': 'SSPP', 'toctou': 'TOCTOU', 'turbo-intruder': 'Turbo Intruder',
+    'oracle': 'Oracle SQL', 'oast': 'OAST', 'nosql': 'NoSQL', 'mongodb': 'MongoDB',
+    'os-cmd': 'OS Cmd Inj', 'rce': 'RCE', 'polyglot': 'Polyglot'
+  };
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealObserver = (!reduceMotion && window.IntersectionObserver)
+    ? new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry, i) => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            el.style.transitionDelay = `${(i % 4) * 45}ms`;
+            el.classList.remove('reveal-pending');
+            el.classList.add('reveal-visible');
+            setTimeout(() => { el.style.transitionDelay = '0ms'; }, 650);
+            obs.unobserve(el);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' })
+    : null;
+
+  allCards.forEach(card => {
+    // Spotlight coordinate tracking
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--cx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--cy', `${e.clientY - rect.top}px`);
+    });
+
+    // Render subtle monospace tech pills above card-footer
+    const footer = card.querySelector('.card-footer');
+    if (footer && !card.querySelector('.card-tags-row')) {
+      const rawTags = (card.dataset.tags || '').split(/\s+/).filter(Boolean);
+      const techTags = rawTags.filter(t => !skipTags.has(t.toLowerCase())).slice(0, 3);
+      if (techTags.length > 0) {
+        const row = document.createElement('div');
+        row.className = 'card-tags-row';
+        techTags.forEach(t => {
+          const pill = document.createElement('span');
+          pill.className = 'card-tag-pill';
+          pill.textContent = tagLabels[t.toLowerCase()] || t;
+          row.appendChild(pill);
+        });
+        card.insertBefore(row, footer);
+      }
+    }
+
+    // Attach scroll reveal
+    if (revealObserver) {
+      card.classList.add('reveal-pending');
+      revealObserver.observe(card);
+    }
   });
 
 });

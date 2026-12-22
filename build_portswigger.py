@@ -379,7 +379,7 @@ def render_page(index, slug, title, cat, severity, sev_cls, short_badge, date, d
       }} catch (e) {{}}
     }})();
   </script>
-  <link rel="stylesheet" href="../style.css?v=6.3"/>
+  <link rel="stylesheet" href="../style.css?v=6.4"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -496,7 +496,7 @@ def render_page(index, slug, title, cat, severity, sev_cls, short_badge, date, d
     </div>
   </footer>
 
-  <script src="../script.js?v=6.3"></script>
+  <script src="../script.js?v=6.4"></script>
 </body>
 </html>
 """
