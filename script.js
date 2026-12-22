@@ -69,7 +69,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Filter Buttons on Homepage Bento Grids (scoped per section)
+  // 2. Platform Switcher (All / TryHackMe / PortSwigger)
+  const platformTabs = document.querySelectorAll('.platform-tab-btn');
+  const thmSection = document.getElementById('writeups');
+  const psSection = document.getElementById('portswigger');
+
+  const applyPlatformFilter = (platform) => {
+    platformTabs.forEach(t => t.classList.toggle('active', t.dataset.platform === platform));
+    if (thmSection) thmSection.style.display = (platform === 'all' || platform === 'thm') ? '' : 'none';
+    if (psSection) psSection.style.display = (platform === 'all' || platform === 'portswigger') ? '' : 'none';
+  };
+
+  if (platformTabs.length > 0 && thmSection && psSection) {
+    platformTabs.forEach(tab => {
+      tab.addEventListener('click', () => applyPlatformFilter(tab.dataset.platform));
+    });
+
+    // Ensure target section is visible when clicking Hero stat boxes or navbar links
+    document.querySelectorAll('[data-jump-platform], a[href="#writeups"], a[href="#portswigger"]').forEach(link => {
+      link.addEventListener('click', () => {
+        applyPlatformFilter('all');
+      });
+    });
+  }
+
+  // 2b. Filter Buttons on Homepage Bento Grids (scoped per section)
   const filterRows = document.querySelectorAll('.filter-row');
 
   filterRows.forEach(row => {

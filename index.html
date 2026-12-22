@@ -76,7 +76,7 @@
         <span class="title-accent">// Security Research &amp; Exploitation</span>
       </h1>
       <p class="hero-sub">
-        Penetration testing methodologies, binary exploitation, web application security research, Active Directory attack paths, and privilege escalation on TryHackMe &amp; HackTheBox.
+        Penetration testing methodologies, binary exploitation, web application security research, Active Directory attack paths, and privilege escalation on TryHackMe, HackTheBox &amp; PortSwigger Web Security Academy.
       </p>
 
       <div class="social-row">
@@ -102,29 +102,46 @@
       <div class="stats-row">
         <div class="stat-box">
           <span class="stat-num">27</span>
-          <span class="stat-label">Published Walkthroughs</span>
+          <span class="stat-label">Published Walkthroughs (11 THM · 16 PS)</span>
         </div>
-        <div class="stat-box">
-          <span class="stat-num">1 / 14 / 1</span>
-          <span class="stat-label">Apprentice / Practitioner / Expert</span>
-        </div>
+        <a href="#portswigger" class="stat-box stat-box-link stat-portswigger" data-jump-platform="portswigger">
+          <span class="stat-num">16</span>
+          <span class="stat-label">PortSwigger Labs (1 App · 14 Prac · 1 Exp)</span>
+        </a>
+        <a href="#writeups" class="stat-box stat-box-link" data-jump-platform="thm">
+          <span class="stat-num">11</span>
+          <span class="stat-label">TryHackMe Rooms (1 Easy · 6 Med · 4 Hard)</span>
+        </a>
         <div class="stat-box">
           <span class="stat-num">100%</span>
           <span class="stat-label">Sanitized &amp; Redacted</span>
         </div>
-        <div class="stat-box">
-          <span class="stat-num">Linux/Win</span>
-          <span class="stat-label">Dual Target Ecosystem</span>
-        </div>
       </div>
     </div>
   </header>
+
+  <!-- PLATFORM SWITCHER BAR -->
+  <div class="platform-switcher-wrap">
+    <div class="platform-switcher-bar">
+      <span class="platform-switcher-label">Browse Archive by Platform</span>
+      <div class="platform-tabs" role="tablist" aria-label="Filter writeups by platform">
+        <button class="platform-tab-btn active" type="button" data-platform="all">All Platforms (27)</button>
+        <button class="platform-tab-btn" type="button" data-platform="thm">
+          <span class="platform-dot thm"></span> TryHackMe (11)
+        </button>
+        <button class="platform-tab-btn" type="button" data-platform="portswigger">
+          <span class="platform-dot ps"></span> PortSwigger Academy (16)
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- WRITEUPS SECTION -->
   <section class="section" id="writeups">
     <div class="section-inner">
       <div class="section-header-row">
         <div>
+          <span class="section-platform-pill">TryHackMe · 11 Machines</span>
           <h2 class="section-title">Technical Writeups Archive</h2>
           <p class="section-sub">Comprehensive security audits: Reconnaissance → Exploitation → Privilege Escalation → Remediation.</p>
         </div>
@@ -304,6 +321,7 @@
     <div class="section-inner">
       <div class="section-header-row">
         <div>
+          <span class="section-platform-pill portswigger">PortSwigger Web Security Academy · 16 Labs</span>
           <h2 class="section-title">PortSwigger Web Security Academy (16 Labs)</h2>
           <p class="section-sub">16 Labs Completed — Apprentice (1) · Practitioner (14) · Expert (1) · Executive Summary → Vulnerability Background → Exploitation → Remediation.</p>
         </div>
