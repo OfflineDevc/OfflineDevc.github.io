@@ -24,7 +24,7 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 
 | Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
-| **Lab 01: IDOR** | Access Control | Apprentice | Sequential Chat Transcript Enumeration (`2.txt` → `1.txt`) |
+| **Lab 01: IDOR** | Access Control | Apprentice | Sequential Chat Transcript Enumeration (`x.txt` → `1.txt`) |
 | **Lab 02: Multi-Step Access Control** | Access Control | Practitioner | Unprotected `confirmed=true` Confirmation Step Replay (`/admin-roles`) |
 | **Lab 03: 2FA Broken Logic** | Authentication | Practitioner | Client-Controlled `verify` Cookie Tampering, 4-Digit OTP Brute Force |
 | **Lab 04: Password Reset Poisoning** | Authentication | Practitioner | `X-Forwarded-Host` Middleware Injection, Reset Token Hijack |

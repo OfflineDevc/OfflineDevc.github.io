@@ -350,7 +350,7 @@ csrf=&lt;CSRF_TOKEN&gt;&amp;gift-card=LNLAeziqNS
 <h3 id="32-mapping-post-cart-and-post-cartcheckout">3.2 Mapping <code>POST /cart</code> and <code>POST /cart/checkout</code></h3>
 <p>Next, we captured the two core shopping workflow endpoints:</p>
 <ul>
-<li><strong>Add to Cart (<code>POST /cart</code>)</strong>:</li>
+<li><strong>Add Target Item to Cart (<code>POST /cart</code>)</strong> — adds our target item, the <code>$1,337.00</code> <em>Lightweight "l33t" Leather Jacket</em> (<code>productId=1</code>), into the shopping cart:</li>
 </ul>
 <pre><code class="language-http">POST /cart HTTP/2
 Host: &lt;lab-instance&gt;.web-security-academy.net
@@ -372,7 +372,7 @@ csrf=&lt;CSRF_TOKEN&gt;
 <h3 id="33-exploiting-the-race-window-with-burp-repeater-parallel-groups">3.3 Exploiting the Race Window with Burp Repeater Parallel Groups</h3>
 <p>To exploit the race condition:<br />
 1. We first ensured our cart contained an affordable item within our store credit balance so <code>POST /cart/checkout</code> would pass the initial balance check.<br />
-2. In <strong>Burp Repeater</strong>, we created a tab group containing <code>POST /cart/checkout</code> alongside multiple <code>POST /cart</code> (<code>productId=1&amp;redir=PRODUCT&amp;quantity=1</code>) requests—sending multiple <code>POST /cart</code> requests increases the probability of landing inside the narrow server-side race window.<br />
+2. In <strong>Burp Repeater</strong>, we created a tab group containing <code>POST /cart/checkout</code> alongside multiple <code>POST /cart</code> (<code>productId=1&amp;redir=PRODUCT&amp;quantity=1</code>) requests—the request that adds our target <code>$1,337.00</code> <em>Lightweight "l33t" Leather Jacket</em> into the shopping cart. Sending multiple <code>POST /cart</code> requests in parallel increases the probability of landing inside the narrow server-side race window.<br />
 3. We configured <strong>Send group in parallel (single-packet attack)</strong> and executed the group.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220153917.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220154134.png" /></p>

@@ -33,7 +33,7 @@ LABS = [
         "diff-easy",
         "Lab 01",
         "18 Dec 2026",
-        "Exploiting missing server-side authorization on sequential live-chat transcript filenames (2.txt → 1.txt) to leak another user's credentials.",
+        "Exploiting missing server-side authorization on sequential live-chat transcript filenames (x.txt → 1.txt) to leak another user's credentials.",
     ),
     (
         "portswigger-lab02-multi-step-access-control",
