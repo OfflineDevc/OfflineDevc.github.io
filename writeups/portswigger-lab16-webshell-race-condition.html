@@ -297,6 +297,10 @@
 <td style="text-align: left;">File Upload Vulnerability / Race Condition (TOCTOU)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>CWE</strong></td>
+<td style="text-align: left;">CWE-434 / CWE-362 (Unrestricted File Upload via Race Condition)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Difficulty</strong></td>
 <td style="text-align: left;">Expert</td>
 </tr>
@@ -314,7 +318,7 @@
 </tr>
 </tbody>
 </table>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218133621.png" /></p>
+<p><img alt="Evidence 1 — Lab 16: Web Shell Upload via Race Condition" src="../images/Pasted%20image%2020261218133621.png" /></p>
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
 <li><strong>Authentication &amp; Upload Mapping</strong>: Logged in as <code>wiener:peter</code> and captured both <code>POST /my-account/avatar</code> (uploading <code>shell2.php</code>) and <code>GET /files/avatars/shell2.php</code>.</li>
@@ -335,11 +339,11 @@
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-authenticating-amp-capturing-uploadfetch-requests">3.1 Authenticating &amp; Capturing Upload/Fetch Requests</h3>
 <p>Upon accessing the target web server, we logged in with <code>wiener:peter</code> and navigated to the avatar upload form.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261222005112.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261222005143.png" /></p>
+<p><img alt="Evidence 2 — Lab 16: Web Shell Upload via Race Condition" src="../images/Pasted%20image%2020261222005112.png" /></p>
+<p><img alt="Evidence 3 — Lab 16: Web Shell Upload via Race Condition" src="../images/Pasted%20image%2020261222005143.png" /></p>
 <p>We captured the <code>POST /my-account/avatar</code> upload request carrying <code>shell2.php</code>:</p>
 <pre><code class="language-http">POST /my-account/avatar HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;
 Content-Type: multipart/form-data; boundary=----geckoformboundary5159a57a44ae552bbb7e5c967193b973
 
@@ -360,14 +364,14 @@ Content-Disposition: form-data; name=&quot;csrf&quot;
 </code></pre>
 <p>We also prepared the corresponding fetch request in Burp Repeater:</p>
 <pre><code class="language-http">GET /files/avatars/shell2.php HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;
 </code></pre>
 <h3 id="32-winning-the-race-window-in-burp-repeater">3.2 Winning the Race Window in Burp Repeater</h3>
 <p>In <strong>Burp Repeater</strong>, we created a parallel tab group containing <strong>1</strong> <code>POST /my-account/avatar</code> request and <strong>9</strong> <code>GET /files/avatars/shell2.php</code> requests, then sent the group in parallel.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261222015336.png" /></p>
+<p><img alt="Evidence 4 — Lab 16: Web Shell Upload via Race Condition" src="../images/Pasted%20image%2020261222015336.png" /></p>
 <p>One of the concurrent <code>GET</code> requests executed <code>shell2.php</code> before the server deleted it, returning the contents of <code>/home/carlos/secret</code>: <code>zwfuhiaAhQQGiLqmpR4TZXk31opwXP9Y</code>. Exfiltrating the sensitive file confirmed remote code execution within the upload-validation race window.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261222015654.png" /></p>
+<p><img alt="Evidence 5 — Lab 16: Web Shell Upload via Race Condition" src="../images/Pasted%20image%2020261222015654.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
 <ul>

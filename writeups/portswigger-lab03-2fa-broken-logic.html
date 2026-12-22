@@ -297,6 +297,10 @@
 <td style="text-align: left;">Identification and Authentication Failures (OWASP A07:2021)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>CWE</strong></td>
+<td style="text-align: left;">CWE-287 / CWE-307 (Improper Authentication &amp; Missing Rate Limit)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Difficulty</strong></td>
 <td style="text-align: left;">Practitioner</td>
 </tr>
@@ -314,7 +318,7 @@
 </tr>
 </tbody>
 </table>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218132301.png" /></p>
+<p><img alt="Evidence 1 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218132301.png" /></p>
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
 <li><strong>Authentication Flow Mapping</strong>: Authenticated as <code>wiener:peter</code> and inspected the email client (<code>/email</code>) to observe how the 4-digit two-factor authentication (2FA) code is generated and verified.</li>
@@ -336,29 +340,29 @@
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-baseline-reconnaissance-amp-email-client-inspection">3.1 Baseline Reconnaissance &amp; Email Client Inspection</h3>
 <p>Upon accessing the target web application, we inspected the linked email client at <code>/email</code> to observe how 2FA verification codes are delivered.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218163336.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218163404.png" /></p>
+<p><img alt="Evidence 2 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163336.png" /></p>
+<p><img alt="Evidence 3 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163404.png" /></p>
 <p>We then logged in using our provided credentials (<code>wiener:peter</code>) to observe the normal 2FA prompt and email delivery.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218163629.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218163643.png" /></p>
+<p><img alt="Evidence 4 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163629.png" /></p>
+<p><img alt="Evidence 5 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163643.png" /></p>
 <h3 id="32-identifying-the-client-controlled-verify-cookie">3.2 Identifying the Client-Controlled <code>verify</code> Cookie</h3>
 <p>Restarting the login flow with Burp Suite Proxy enabled, we observed that the server tracks the pending 2FA identity via a <code>verify</code> cookie.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218163847.png" /></p>
+<p><img alt="Evidence 6 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163847.png" /></p>
 <p>We modified <code>verify=wiener</code> to <code>verify=carlos</code> to test whether the backend trusted the cookie value.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218164102.png" /></p>
+<p><img alt="Evidence 7 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218164102.png" /></p>
 <p>Because the server did not immediately reject the tampered cookie with an authorization error, we restarted from <code>POST /login</code> and tested setting <code>verify=carlos</code> across the authentication flow.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218164529.png" /></p>
+<p><img alt="Evidence 8 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218164529.png" /></p>
 <pre><code class="language-http">POST /login HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;; verify=carlos
 Content-Type: application/x-www-form-urlencoded
 
 username=wiener&amp;password=peter
 </code></pre>
 <p>Sending a <code>GET /login2</code> request with <code>verify=carlos</code> triggered a fresh 2FA code generation for <code>carlos</code>'s account, without requiring <code>carlos</code>'s password.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218164629.png" /></p>
+<p><img alt="Evidence 9 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218164629.png" /></p>
 <pre><code class="language-http">POST /login2 HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;; verify=carlos
 Content-Type: application/x-www-form-urlencoded
 
@@ -366,20 +370,20 @@ mfa-code=1579
 </code></pre>
 <h3 id="33-brute-forcing-the-4-digit-2fa-code-via-burp-intruder">3.3 Brute-Forcing the 4-Digit 2FA Code via Burp Intruder</h3>
 <p>Since <code>mfa-code</code> is a 4-digit numeric token and no rate limiting or account lockout was observed, we sent <code>POST /login2</code> (with <code>Cookie: verify=carlos</code>) to <strong>Burp Intruder</strong>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218165331.png" /></p>
+<p><img alt="Evidence 10 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218165331.png" /></p>
 <pre><code class="language-http">POST /login2 HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;; verify=carlos
 Content-Type: application/x-www-form-urlencoded
 
 mfa-code=§1234§
 </code></pre>
 <p>We configured a <strong>Sniper</strong> attack with a <strong>Brute forcer</strong> payload (character set <code>0-9</code>, min/max length <code>4</code>) to iterate through all 10,000 possible codes.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218165941.png" /></p>
+<p><img alt="Evidence 11 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218165941.png" /></p>
 <p>We monitored the attack results specifically for an HTTP <code>302 Found</code> redirect indicating a valid OTP.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218170253.png" /></p>
+<p><img alt="Evidence 12 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218170253.png" /></p>
 <p>The attack successfully discovered a valid 2FA code returning <code>302 Found</code>:</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218221218.png" /></p>
+<p><img alt="Evidence 13 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218221218.png" /></p>
 <pre><code class="language-http">HTTP/2 302 Found
 Location: /my-account?id=carlos
 Set-Cookie: session=&lt;CARLOS_SESSION&gt;; Secure; HttpOnly; SameSite=None
@@ -388,7 +392,7 @@ Content-Length: 0
 </code></pre>
 <h3 id="34-account-takeover-verification">3.4 Account Takeover Verification</h3>
 <p>Replacing our browser's <code>session</code> cookie with the newly issued session token and navigating to <code>/my-account?id=carlos</code> granted full authenticated access to the victim's account, confirming complete 2FA bypass.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218221434.png" /></p>
+<p><img alt="Evidence 14 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218221434.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
 <ul>

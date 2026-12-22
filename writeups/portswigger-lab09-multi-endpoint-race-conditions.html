@@ -297,6 +297,10 @@
 <td style="text-align: left;">Race Conditions / Time-of-Check to Time-of-Use (TOCTOU)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>CWE</strong></td>
+<td style="text-align: left;">CWE-362 (Concurrent Execution using Shared Resource / TOCTOU)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Difficulty</strong></td>
 <td style="text-align: left;">Practitioner</td>
 </tr>
@@ -314,7 +318,7 @@
 </tr>
 </tbody>
 </table>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218132807.png" /></p>
+<p><img alt="Evidence 1 — Lab 09: Multi-Endpoint Race Conditions" src="../images/Pasted%20image%2020261218132807.png" /></p>
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
 <li><strong>Reconnaissance &amp; Storefront Analysis</strong>: Authenticated to the store, redeemed the provided valid gift card (<code>LNLAeziqNS</code>), and mapped the cart addition (<code>POST /cart</code>) and checkout (<code>POST /cart/checkout</code>) requests.</li>
@@ -334,14 +338,14 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-storefront-reconnaissance-amp-gift-card-setup">3.1 Storefront Reconnaissance &amp; Gift Card Setup</h3>
-<p>After accessing the lab and logging in, we observed a valid gift card code on the account page and tested the gift card redemption and checkout workflow.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261220134010.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261220134120.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261220134247.png" /></p>
+<p>After accessing the target application and logging in, we observed a valid gift card code on the account page and tested the gift card redemption and checkout workflow.</p>
+<p><img alt="Evidence 2 — Lab 09: Multi-Endpoint Race Conditions" src="../images/Pasted%20image%2020261220134010.png" /></p>
+<p><img alt="Evidence 3 — Lab 09: Multi-Endpoint Race Conditions" src="../images/Pasted%20image%2020261220134120.png" /></p>
+<p><img alt="Evidence 4 — Lab 09: Multi-Endpoint Race Conditions" src="../images/Pasted%20image%2020261220134247.png" /></p>
 <p>Intercepting <code>POST /gift-card</code> in Burp Suite showed a standard CSRF-protected redemption request:</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261220134354.png" /></p>
+<p><img alt="Evidence 5 — Lab 09: Multi-Endpoint Race Conditions" src="../images/Pasted%20image%2020261220134354.png" /></p>
 <pre><code class="language-http">POST /gift-card HTTP/1.1
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;
 Content-Type: application/x-www-form-urlencoded
 
@@ -353,7 +357,7 @@ csrf=&lt;CSRF_TOKEN&gt;&amp;gift-card=LNLAeziqNS
 <li><strong>Add Target Item to Cart (<code>POST /cart</code>)</strong> — adds our target item, the <code>$1,337.00</code> <em>Lightweight "l33t" Leather Jacket</em> (<code>productId=1</code>), into the shopping cart:</li>
 </ul>
 <pre><code class="language-http">POST /cart HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;
 Content-Type: application/x-www-form-urlencoded
 
@@ -363,7 +367,7 @@ productId=1&amp;redir=PRODUCT&amp;quantity=1
 <li><strong>Checkout (<code>POST /cart/checkout</code>)</strong>:</li>
 </ul>
 <pre><code class="language-http">POST /cart/checkout HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;
 Content-Type: application/x-www-form-urlencoded
 
@@ -374,8 +378,8 @@ csrf=&lt;CSRF_TOKEN&gt;
 1. We first ensured our cart contained an affordable item within our store credit balance so <code>POST /cart/checkout</code> would pass the initial balance check.<br />
 2. In <strong>Burp Repeater</strong>, we created a tab group containing <code>POST /cart/checkout</code> alongside multiple <code>POST /cart</code> (<code>productId=1&amp;redir=PRODUCT&amp;quantity=1</code>) requests—the request that adds our target <code>$1,337.00</code> <em>Lightweight "l33t" Leather Jacket</em> into the shopping cart. Sending multiple <code>POST /cart</code> requests in parallel increases the probability of landing inside the narrow server-side race window.<br />
 3. We configured <strong>Send group in parallel (single-packet attack)</strong> and executed the group.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261220153917.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261220154134.png" /></p>
+<p><img alt="Evidence 6 — Lab 09: Multi-Endpoint Race Conditions" src="../images/Pasted%20image%2020261220153917.png" /></p>
+<p><img alt="Evidence 7 — Lab 09: Multi-Endpoint Race Conditions" src="../images/Pasted%20image%2020261220154134.png" /></p>
 <p>The concurrent <code>POST /cart</code> request added the <code>$1,337.00</code> jacket after balance validation succeeded and before order confirmation finalized, confirming the multi-endpoint race condition.</p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

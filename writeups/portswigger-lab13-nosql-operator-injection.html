@@ -297,6 +297,10 @@
 <td style="text-align: left;">Injection / NoSQL Injection (MongoDB)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>CWE</strong></td>
+<td style="text-align: left;">CWE-943 (Improper Neutralization of Special Elements in NoSQL Query)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Difficulty</strong></td>
 <td style="text-align: left;">Practitioner</td>
 </tr>
@@ -314,7 +318,7 @@
 </tr>
 </tbody>
 </table>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218133556.png" /></p>
+<p><img alt="Evidence 1 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261218133556.png" /></p>
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
 <li><strong>Initial Operator Testing (<code>$regex</code>)</strong>: Tested <code>$regex</code> operator injection on <code>POST /login</code> for <code>carlos</code> and extracted <code>gdkekl25h5ybnrpb1jfp</code>, but account lockout prevented direct login.</li>
@@ -335,15 +339,15 @@
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-initial-reconnaissance-amp-regex-testing">3.1 Initial Reconnaissance &amp; <code>$regex</code> Testing</h3>
 <p>Upon accessing the target server, we inspected <code>POST /login</code>, which accepts a JSON payload.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221224836.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221225354.png" /></p>
+<p><img alt="Evidence 2 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221224836.png" /></p>
+<p><img alt="Evidence 3 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221225354.png" /></p>
 <p>We initially tested <code>$regex</code> injection on <code>password</code> and observed a differential response (<code>Account locked</code> vs. <code>Invalid username or password</code>), extracting <code>gdkekl25h5ybnrpb1jfp</code>; however, <code>carlos</code>'s account was locked, preventing login via password.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221230104.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221230543.png" /></p>
+<p><img alt="Evidence 4 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221230104.png" /></p>
+<p><img alt="Evidence 5 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221230543.png" /></p>
 <h3 id="32-confirming-where-operator-injection">3.2 Confirming <code>$where</code> Operator Injection</h3>
 <p>Next, we tested injecting <code>$where</code> alongside <code>"password":{"$ne":"invalid"}</code>:</p>
 <pre><code class="language-http">POST /login HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;
 Content-Type: application/json;charset=UTF-8
 
@@ -352,9 +356,9 @@ Content-Type: application/json;charset=UTF-8
 &quot;$where&quot;: &quot;0&quot;}
 </code></pre>
 <p>With <code>"$where": "0"</code>, the server returned <code>Invalid username or password</code>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221231733.png" /></p>
+<p><img alt="Evidence 6 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221231733.png" /></p>
 <p>Changing it to <code>"$where": "1"</code> changed the response, confirming the backend evaluates <code>$where</code> JavaScript expressions.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221231810.png" /></p>
+<p><img alt="Evidence 7 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221231810.png" /></p>
 <h3 id="33-enumerating-unknown-document-fields">3.3 Enumerating Unknown Document Fields</h3>
 <p>Using <strong>Burp Intruder (Cluster Bomb)</strong>, we enumerated each key in <code>Object.keys(this)</code>:</p>
 <pre><code class="language-json">{&quot;username&quot;:&quot;carlos&quot;,
@@ -364,15 +368,15 @@ Content-Type: application/json;charset=UTF-8
 <li><strong>Payload Set 1</strong>: Numbers <code>0</code>–<code>25</code> (character position).</li>
 <li><strong>Payload Set 2</strong>: Brute forcer character set.</li>
 </ul>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221232325.png" /></p>
+<p><img alt="Evidence 8 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221232325.png" /></p>
 <p>Iterating <code>Object.keys(this)[1]</code>, <code>[2]</code>, <code>[3]</code>, and <code>[4]</code> revealed the document fields:<br />
 - <code>[1]</code> → <code>username</code><br />
 - <code>[2]</code> → <code>password</code></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221232628.png" /></p>
+<p><img alt="Evidence 9 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221232628.png" /></p>
 <ul>
 <li><code>[3]</code> → <code>email</code></li>
 </ul>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221232751.png" /></p>
+<p><img alt="Evidence 10 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221232751.png" /></p>
 <ul>
 <li><code>[4]</code> → <code>newPwdTkn</code> (after including uppercase letters in Payload Set 2, since characters at positions 3 and 6 were uppercase <code>P</code> and <code>T</code>).</li>
 </ul>
@@ -380,13 +384,13 @@ Content-Type: application/json;charset=UTF-8
 <p>Next, we extracted the value of <code>newPwdTkn</code> using the same Cluster Bomb technique:</p>
 <pre><code class="language-json">&quot;$where&quot;:&quot;this.newPwdTkn.match('^.{§payload1§}§payload2§.*')&quot;
 </code></pre>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221234317.png" /></p>
+<p><img alt="Evidence 11 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221234317.png" /></p>
 <p>This recovered <code>newPwdTkn = c1da55bcc4f4babe</code>. Testing <code>?newPwdTkn=123</code> on the forgot-password endpoint returned <code>Invalid token</code>, confirming the parameter name.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221234820.png" /></p>
+<p><img alt="Evidence 12 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221234820.png" /></p>
 <p>Navigating to <code>/forgot-password?newPwdTkn=c1da55bcc4f4babe</code> opened the password reset form for <code>carlos</code>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221235350.png" /></p>
+<p><img alt="Evidence 13 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221235350.png" /></p>
 <p>Updating <code>carlos</code>'s password and authenticating confirmed full account takeover.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261221235444.png" /></p>
+<p><img alt="Evidence 14 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221235444.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
 <ul>

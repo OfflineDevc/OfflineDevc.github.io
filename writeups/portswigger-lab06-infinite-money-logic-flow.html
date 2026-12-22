@@ -297,6 +297,10 @@
 <td style="text-align: left;">Business Logic Vulnerabilities</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>CWE</strong></td>
+<td style="text-align: left;">CWE-840 (Business Logic Errors)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Difficulty</strong></td>
 <td style="text-align: left;">Practitioner</td>
 </tr>
@@ -314,7 +318,7 @@
 </tr>
 </tbody>
 </table>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218132329.png" /></p>
+<p><img alt="Evidence 1 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261218132329.png" /></p>
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
 <li><strong>Feature &amp; Promotion Discovery</strong>: Subscribed to the newsletter to obtain the <code>SIGNUP30</code> coupon (<code>30%</code> discount) and verified that it could only be applied once per cart (<code>Coupon already applied</code>).</li>
@@ -335,14 +339,14 @@
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-exploring-the-storefront-amp-obtaining-the-discount-coupon">3.1 Exploring the Storefront &amp; Obtaining the Discount Coupon</h3>
 <p>Upon accessing the target web application, we explored the storefront and found a newsletter signup form offering a promotional coupon.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225127.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225340.png" /></p>
+<p><img alt="Evidence 2 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219225127.png" /></p>
+<p><img alt="Evidence 3 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219225340.png" /></p>
 <p>Submitting an email address returned the 30% discount code <code>SIGNUP30</code>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225307.png" /></p>
+<p><img alt="Evidence 4 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219225307.png" /></p>
 <p>We intercepted <code>POST /cart/coupon</code> in Burp Suite and tested applying <code>SIGNUP30</code> multiple times to the same cart, which was blocked with <code>"Coupon already applied"</code>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225556.png" /></p>
+<p><img alt="Evidence 5 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219225556.png" /></p>
 <pre><code class="language-http">POST /cart/coupon HTTP/2
-Host: &lt;lab-instance&gt;.web-security-academy.net
+Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;SESSION_TOKEN&gt;
 Content-Type: application/x-www-form-urlencoded
 
@@ -350,27 +354,27 @@ csrf=&lt;CSRF_TOKEN&gt;&amp;coupon=SIGNUP30
 </code></pre>
 <h3 id="32-discovering-the-gift-card-arbitrage-loop">3.2 Discovering the Gift Card Arbitrage Loop</h3>
 <p>Reviewing normal purchases confirmed items could not be refunded for profit.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230310.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230336.png" /></p>
+<p><img alt="Evidence 6 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230310.png" /></p>
+<p><img alt="Evidence 7 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230336.png" /></p>
 <p>However, the store sold <code>$10.00</code> gift cards. Purchasing and redeeming a gift card credited <code>$10.00</code> back to our account balance, and each gift card code could only be redeemed once (<code>Invalid Giftcard</code> on reuse).</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230500.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230523.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230614.png" /></p>
+<p><img alt="Evidence 8 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230500.png" /></p>
+<p><img alt="Evidence 9 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230523.png" /></p>
+<p><img alt="Evidence 10 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230614.png" /></p>
 <p>Crucially, <code>SIGNUP30</code> could be applied to gift card purchases—reducing the cost of a <code>$10.00</code> gift card to <code>$7.00</code> while still redeeming for the full <code>$10.00</code> (<code>+$3.00</code> profit per card), and <code>SIGNUP30</code> could be reused on every new order.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230838.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219231008.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219231055.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219231224.png" /></p>
+<p><img alt="Evidence 11 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230838.png" /></p>
+<p><img alt="Evidence 12 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219231008.png" /></p>
+<p><img alt="Evidence 13 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219231055.png" /></p>
+<p><img alt="Evidence 14 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219231224.png" /></p>
 <h3 id="33-automating-the-loop-with-burp-macros-amp-intruder">3.3 Automating the Loop with Burp Macros &amp; Intruder</h3>
 <p>To scale this arbitrage loop (<code>Add Gift Card -&gt; Apply SIGNUP30 -&gt; Checkout -&gt; Extract &amp; Redeem Gift Card</code>), we configured a <strong>Burp Suite Macro</strong> and <strong>Session Handling Rule</strong>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219233006.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219232852.png" /></p>
+<p><img alt="Evidence 15 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219233006.png" /></p>
+<p><img alt="Evidence 16 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219232852.png" /></p>
 <p>We then launched <strong>Burp Intruder</strong> (running multiple parallel windows to maximize throughput) to repeatedly execute the macro until our store credit exceeded <code>$1,337.00</code>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219234045.png" /></p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219234145.png" /></p>
+<p><img alt="Evidence 17 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219234045.png" /></p>
+<p><img alt="Evidence 18 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219234145.png" /></p>
 <h3 id="34-completing-the-target-purchase">3.4 Completing the Target Purchase</h3>
 <p>Once sufficient credit was accumulated, we completed the purchase of the <code>$1,337.00</code> target jacket, confirming the financial impact.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261219234936.png" /></p>
+<p><img alt="Evidence 19 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219234936.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
 <ul>

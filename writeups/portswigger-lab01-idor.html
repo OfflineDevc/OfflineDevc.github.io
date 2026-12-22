@@ -297,6 +297,10 @@
 <td style="text-align: left;">Broken Access Control (OWASP A01:2021)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>CWE</strong></td>
+<td style="text-align: left;">CWE-639 (Authorization Bypass Through User-Controlled Key)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Difficulty</strong></td>
 <td style="text-align: left;">Apprentice</td>
 </tr>
@@ -314,7 +318,7 @@
 </tr>
 </tbody>
 </table>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218132443.png" /></p>
+<p><img alt="Evidence 1 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218132443.png" /></p>
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
 <li><strong>Reconnaissance &amp; Feature Mapping</strong>: Accessed the target web application and identified the <strong>Live Chat</strong> feature offering a <strong>View transcript</strong> download function.</li>
@@ -350,26 +354,26 @@ SELECT * FROM receipts WHERE id = $_GET['id'];
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-accessing-the-application-amp-identifying-the-target-feature">3.1 Accessing the Application &amp; Identifying the Target Feature</h3>
 <p>Upon accessing the target environment, we navigated to the main web application and reviewed the available user-facing functionality.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135115.png" /></p>
+<p><img alt="Evidence 2 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218135115.png" /></p>
 <p>We identified a <strong>Live Chat</strong> feature on the application.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135153.png" /></p>
+<p><img alt="Evidence 3 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218135153.png" /></p>
 <h3 id="32-observing-the-transcript-download-request">3.2 Observing the Transcript Download Request</h3>
 <p>Clicking <strong>View transcript</strong> downloaded a sequentially numbered file (<code>x.txt</code>, where <code>x</code> depends on how many times a transcript has been downloaded). This sequential naming convention immediately raised the hypothesis that <code>1.txt</code> might exist and contain another user's conversation. Inspecting the request flow in the browser's Network panel confirmed how the transcript was fetched.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135312.png" /></p>
+<p><img alt="Evidence 4 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218135312.png" /></p>
 <h3 id="33-intercepting-amp-tampering-via-burp-suite-proxy">3.3 Intercepting &amp; Tampering via Burp Suite Proxy</h3>
 <p>We enabled <strong>Intercept</strong> in Burp Suite Proxy and clicked <strong>View transcript</strong> again to inspect each request in sequence.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135356.png" /></p>
+<p><img alt="Evidence 5 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218135356.png" /></p>
 <p>The first intercepted request handled the initial chat submission/download trigger and contained no directly modifiable filename parameter.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140430.png" /></p>
+<p><img alt="Evidence 6 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218140430.png" /></p>
 <p>After forwarding the initial <code>POST</code> download-transcript request, a subsequent request was intercepted referencing the sequential static transcript filename <code>x.txt</code>.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140510.png" /></p>
+<p><img alt="Evidence 7 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218140510.png" /></p>
 <p>We modified the filename parameter from <code>x.txt</code> to <code>1.txt</code> and prepared to forward the tampered request.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140537.png" /></p>
+<p><img alt="Evidence 8 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218140537.png" /></p>
 <h3 id="34-retrieving-another-users-transcript">3.4 Retrieving Another User's Transcript</h3>
 <p>Forwarding the modified request returned the contents of <code>1.txt</code>, revealing another user's live chat transcript without any ownership verification.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140618.png" /></p>
+<p><img alt="Evidence 9 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218140618.png" /></p>
 <p>Authenticating with the leaked credentials from <code>1.txt</code> confirmed full account compromise.</p>
-<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140659.png" /></p>
+<p><img alt="Evidence 10 — Lab 01: Insecure Direct Object References (IDOR)" src="../images/Pasted%20image%2020261218140659.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
 <p>Although technically straightforward, IDOR vulnerabilities frequently lead to critical business consequences:</p>

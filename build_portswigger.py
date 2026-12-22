@@ -297,12 +297,15 @@ def generate_pagination_html(current_index):
 # ── Preprocess Markdown ──────────────────────────────────────────────────────
 IMG_RE = re.compile(r'!\[\[([^\]]+\.png)\]\]', re.IGNORECASE)
 
-def preprocess_markdown(text, images_used):
+def preprocess_markdown(text, images_used, title=""):
+    counter = [0]
     def replace_img(m):
+        counter[0] += 1
         fname = m.group(1).strip()
         images_used.add(fname)
         encoded = urllib.parse.quote(fname)
-        return f'![screenshot](../images/{encoded})'
+        alt = f"Evidence {counter[0]} — {title}" if title else f"Evidence {counter[0]}"
+        return f'![{alt}](../images/{encoded})'
     return IMG_RE.sub(replace_img, text)
 
 # ── Headings & Table of Contents Generator ───────────────────────────────────
@@ -513,7 +516,7 @@ for idx, (slug, md_file, title, cat, severity, sev_cls, short_badge, date, desc)
         raw_md = f.read()
 
     images_used = set()
-    cleaned_md = preprocess_markdown(raw_md, images_used)
+    cleaned_md = preprocess_markdown(raw_md, images_used, title)
     content_html = markdown.markdown(cleaned_md, extensions=md_ext)
     full_html = render_page(idx, slug, title, cat, severity, sev_cls, short_badge, date, desc, content_html)
 
