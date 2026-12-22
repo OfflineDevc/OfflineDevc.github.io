@@ -24,7 +24,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6.4" />
+  <link rel="stylesheet" href="style.css?v=6.5" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -135,14 +135,38 @@
       <button class="filter-btn platform-tab-btn" type="button" data-platform="portswigger">PortSwigger Academy (16)</button>
     </div>
 
-    <div class="archive-search-wrap">
-      <svg class="archive-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input type="search" id="archiveSearch" class="archive-search-input" placeholder="Search writeups (e.g. SQLi, IDOR, Race)..." aria-label="Search writeups" />
-      <span class="search-kbd">Ctrl+K</span>
+    <div class="archive-controls-right">
+      <div class="archive-search-wrap">
+        <svg class="archive-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="archiveSearch" class="archive-search-input" placeholder="Search writeups (e.g. SQLi, IDOR, Race)..." aria-label="Search writeups" />
+        <span class="search-kbd">Ctrl+K</span>
+      </div>
+
+      <div class="view-toggle-group" role="group" aria-label="Toggle Grid or List view">
+        <button type="button" class="view-toggle-btn active" data-view="grid" title="Grid View" aria-label="Grid View">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </button>
+        <button type="button" class="view-toggle-btn" data-view="list" title="Compact List View" aria-label="Compact List View">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
     </div>
+  </div>
+
+  <!-- SKILLS / VULNERABILITY MATRIX -->
+  <div class="skills-matrix-wrap" aria-label="Quick topic filter">
+    <span class="skills-matrix-label">Topics:</span>
+    <button type="button" class="skill-chip" data-topic="idor">IDOR &amp; Access</button>
+    <button type="button" class="skill-chip" data-topic="sqli">SQLi / NoSQLi</button>
+    <button type="button" class="skill-chip" data-topic="race-condition">Race Conditions</button>
+    <button type="button" class="skill-chip" data-topic="business-logic">Business Logic</button>
+    <button type="button" class="skill-chip" data-topic="rce">RCE &amp; File Upload</button>
+    <button type="button" class="skill-chip" data-topic="ad">Active Directory</button>
+    <button type="button" class="skill-chip" data-topic="wordpress">WordPress</button>
+    <button type="button" class="skill-chip" data-topic="tunnel">Pivoting &amp; Tunnels</button>
   </div>
 
   <!-- WRITEUPS SECTION -->
@@ -586,6 +610,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=6.4"></script>
+  <script src="script.js?v=6.5"></script>
 </body>
 </html>

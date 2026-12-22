@@ -1782,3 +1782,259 @@ html[data-theme="dark"] .writeup-card::before {
 .tok-str    { color: #86EFAC; }
 .tok-kw     { color: #F9A8D4; font-weight: 500; }
 .tok-comment{ color: #6B7280; font-style: italic; }
+
+
+/* ── 10. FINISHING TOUCHES: 404, LIST VIEW, ANCHORS, MATRIX, PRINT ─────── */
+/* 404 Page */
+.error-page-main {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+}
+
+.error-terminal-card {
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  padding: 48px 32px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+}
+
+.error-code-title {
+  font-family: var(--font-mono);
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-main);
+  letter-spacing: -0.04em;
+  margin-bottom: 12px;
+}
+
+.error-desc {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 28px;
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Search + View Toggle Controls */
+.archive-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.view-toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--border-medium);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--bg-surface);
+}
+
+.view-toggle-btn {
+  background: transparent;
+  border: none;
+  padding: 7px 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.view-toggle-btn:hover {
+  color: var(--text-main);
+}
+
+.view-toggle-btn.active {
+  background-color: var(--text-main);
+  color: var(--bg-surface);
+}
+
+/* Compact List View Mode */
+.writeup-grid.list-view {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.writeup-grid.list-view .writeup-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+.writeup-grid.list-view .card-top-meta {
+  margin-bottom: 0;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.writeup-grid.list-view .card-title {
+  margin-bottom: 0;
+  font-size: 15.5px;
+  flex: 1 1 auto;
+}
+
+.writeup-grid.list-view .card-summary,
+.writeup-grid.list-view .card-tags-row {
+  display: none;
+}
+
+.writeup-grid.list-view .card-footer {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+  flex-shrink: 0;
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .writeup-grid.list-view .writeup-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Skills / Vulnerability Matrix Strip */
+.skills-matrix-wrap {
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.skills-matrix-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.skill-chip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.skill-chip:hover {
+  color: var(--text-main);
+  border-color: var(--border-medium);
+}
+
+.skill-chip.active {
+  background-color: var(--text-main);
+  color: var(--bg-surface);
+  border-color: var(--text-main);
+}
+
+/* Heading # Anchor Copy-Link on Writeup Pages */
+.writeup-content h2,
+.writeup-content h3 {
+  position: relative;
+}
+
+.heading-anchor-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease, color 0.15s ease;
+  vertical-align: middle;
+}
+
+.writeup-content h2:hover .heading-anchor-btn,
+.writeup-content h3:hover .heading-anchor-btn,
+.heading-anchor-btn:focus {
+  opacity: 1;
+}
+
+.heading-anchor-btn:hover {
+  color: var(--text-main);
+}
+
+/* Print / Save-as-PDF Stylesheet */
+@media print {
+  .navbar,
+  .writeup-sidebar,
+  .toc-sidebar,
+  .mobile-sidebar-bar,
+  .sidebar-overlay,
+  .writeup-pagination,
+  .back-to-top-btn,
+  .reading-progress-bar,
+  .copy-btn,
+  .heading-anchor-btn,
+  .footer {
+    display: none !important;
+  }
+
+  body,
+  .writeup-page,
+  .writeup-content {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .writeup-layout,
+  .writeup-main {
+    display: block !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .writeup-hero {
+    padding: 16px 0 !important;
+    border-bottom: 1px solid #cccccc !important;
+  }
+
+  .writeup-content pre {
+    border: 1px solid #cccccc !important;
+    page-break-inside: avoid;
+  }
+
+  .writeup-content img {
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
+}

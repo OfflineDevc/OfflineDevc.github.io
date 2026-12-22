@@ -763,4 +763,66 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // 10. Grid / Compact List View Toggle
+  const viewBtns = document.querySelectorAll('.view-toggle-btn');
+  const writeupGrids = document.querySelectorAll('.writeup-grid');
+  if (viewBtns.length > 0 && writeupGrids.length > 0) {
+    const applyViewMode = (mode) => {
+      viewBtns.forEach(b => b.classList.toggle('active', b.dataset.view === mode));
+      writeupGrids.forEach(g => g.classList.toggle('list-view', mode === 'list'));
+      try { localStorage.setItem('archiveView', mode); } catch (e) {}
+    };
+    try {
+      const savedView = localStorage.getItem('archiveView');
+      if (savedView === 'list' || savedView === 'grid') applyViewMode(savedView);
+    } catch (e) {}
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyViewMode(btn.dataset.view));
+    });
+  }
+
+  // 11. Skills / Vulnerability Matrix Quick Chips
+  const skillChips = document.querySelectorAll('.skill-chip');
+  if (skillChips.length > 0 && searchInput) {
+    skillChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const wasActive = chip.classList.contains('active');
+        skillChips.forEach(c => c.classList.remove('active'));
+        if (wasActive) {
+          searchInput.value = '';
+        } else {
+          chip.classList.add('active');
+          searchInput.value = chip.dataset.topic || '';
+        }
+        applyPlatformFilter('all');
+        applySectionFilters();
+      });
+    });
+    searchInput.addEventListener('input', () => {
+      const val = searchInput.value.trim().toLowerCase();
+      skillChips.forEach(c => c.classList.toggle('active', val && c.dataset.topic === val));
+    });
+  }
+
+  // 12. Heading # Anchor Copy-Link on Writeup Pages
+  if (writeupArticle) {
+    writeupArticle.querySelectorAll('h2[id], h3[id]').forEach(h => {
+      if (h.querySelector('.heading-anchor-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'heading-anchor-btn';
+      btn.textContent = '#';
+      btn.setAttribute('aria-label', 'Copy section link');
+      btn.setAttribute('title', 'Copy link to section');
+      btn.addEventListener('click', () => {
+        const url = `${window.location.origin}${window.location.pathname}#${h.id}`;
+        navigator.clipboard.writeText(url).then(() => {
+          btn.textContent = '✓';
+          setTimeout(() => { btn.textContent = '#'; }, 1200);
+        });
+      });
+      h.appendChild(btn);
+    });
+  }
+
 });
