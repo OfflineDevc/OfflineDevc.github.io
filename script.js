@@ -31,6 +31,56 @@ function storeTheme(theme) {
 
 document.addEventListener('DOMContentLoaded', () => {
 
+  // 0. Hero Interactive Dotted Spotlight & Ambient Edge Gradient
+  const heroEl = document.querySelector('.hero');
+  if (heroEl) {
+    let targetX = heroEl.clientWidth * 0.5;
+    let targetY = heroEl.clientHeight * 0.5;
+    let currentX = targetX;
+    let currentY = targetY;
+    let rafId = null;
+
+    const animateSpotlight = () => {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      heroEl.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
+      heroEl.style.setProperty('--my', `${currentY.toFixed(1)}px`);
+
+      if (Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
+        rafId = requestAnimationFrame(animateSpotlight);
+      } else {
+        rafId = null;
+      }
+    };
+
+    heroEl.addEventListener('mouseenter', (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      currentX = targetX;
+      currentY = targetY;
+      heroEl.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
+      heroEl.style.setProperty('--my', `${currentY.toFixed(1)}px`);
+      heroEl.classList.add('is-hovering');
+    });
+
+    heroEl.addEventListener('mousemove', (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      if (!heroEl.classList.contains('is-hovering')) {
+        heroEl.classList.add('is-hovering');
+      }
+      if (!rafId) {
+        rafId = requestAnimationFrame(animateSpotlight);
+      }
+    });
+
+    heroEl.addEventListener('mouseleave', () => {
+      heroEl.classList.remove('is-hovering');
+    });
+  }
+
   // 1. Theme Toggle Logic
   const themeToggleBtns = document.querySelectorAll('.theme-toggle-btn');
 
