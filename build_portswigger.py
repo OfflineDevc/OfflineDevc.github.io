@@ -23,8 +23,6 @@ os.makedirs(WRITEUPS_DST, exist_ok=True)
 
 # ── Ordered PortSwigger Labs Registry ────────────────────────────────────────
 # (slug, md_file, display_title, category_group, difficulty, diff_class, short_badge, date, description)
-TOTAL_LABS_IN_TRACK = 20
-
 LABS = [
     (
         "portswigger-lab01-idor",
@@ -227,7 +225,7 @@ def generate_sidebar_html(current_slug):
         '  </div>',
         '  <div class="sidebar-header">',
         '    <span>PORTSWIGGER LABS</span>',
-        f'    <span>{len(LABS)} / {TOTAL_LABS_IN_TRACK} DONE</span>',
+        f'    <span>{len(LABS)} LABS</span>',
         '  </div>',
         '  <nav class="sidebar-menu">',
     ]

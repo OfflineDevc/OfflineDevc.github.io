@@ -20,7 +20,7 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Internal** | THM | Linux (Ubuntu) | Hard | WordPress WPScan, Docker Container Pivot, Jenkins Hydra HTTP-POST, SSH Tunnel |
 | **Retro** | THM | Windows (Server 2016) | Hard | WordPress Credential Leak, Theme 404.php RCE, JuicyPotato Token Impersonation |
 
-### PortSwigger Web Security Academy (16 / 20 Completed)
+### PortSwigger Web Security Academy (16 Labs — 1 Apprentice · 14 Practitioner · 1 Expert)
 
 | Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
