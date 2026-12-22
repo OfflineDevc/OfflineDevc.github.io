@@ -31,21 +31,49 @@ function storeTheme(theme) {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // 0. Hero Fluid Water Canvas (Smooth Dot Physics, Liquid Idle & Click Waves)
+  // 0. Hero Ultra-Smooth Fluid Water Canvas (60/120fps Sprite-Cached Physics)
   const heroEl = document.querySelector('.hero');
   if (heroEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const canvas = document.createElement('canvas');
     canvas.className = 'hero-water-canvas';
     heroEl.insertBefore(canvas, heroEl.firstChild);
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
 
-    const SPACING = 24;
+    const SPACING = 22;
     let width = 0;
     let height = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let dots = [];
 
-    const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false, strength: 0 };
+    // Pre-rendered soft dot sprites (light & dark) for ultra-fast silky rendering
+    const makeDotSprite = (rgb) => {
+      const s = 32;
+      const off = document.createElement('canvas');
+      off.width = s;
+      off.height = s;
+      const octx = off.getContext('2d');
+      const g = octx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      g.addColorStop(0, `rgba(${rgb}, 1)`);
+      g.addColorStop(0.35, `rgba(${rgb}, 0.85)`);
+      g.addColorStop(0.7, `rgba(${rgb}, 0.18)`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      octx.fillStyle = g;
+      octx.fillRect(0, 0, s, s);
+      return off;
+    };
+
+    const sprites = {
+      light: makeDotSprite('26, 26, 26'),
+      dark: makeDotSprite('240, 243, 246')
+    };
+
+    const pointer = {
+      x: -9999, y: -9999,
+      tx: -9999, ty: -9999,
+      vx: 0, vy: 0,
+      active: false,
+      strength: 0
+    };
     const waves = [];
 
     const isDarkTheme = () => {
@@ -63,8 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       dots = [];
-      const cols = Math.ceil(width / SPACING) + 1;
-      const rows = Math.ceil(height / SPACING) + 1;
+      const cols = Math.ceil(width / SPACING) + 2;
+      const rows = Math.ceil(height / SPACING) + 2;
       const offsetX = (width - (cols - 1) * SPACING) * 0.5;
       const offsetY = (height - (rows - 1) * SPACING) * 0.5;
 
@@ -72,7 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let c = 0; c < cols; c++) {
           const ox = offsetX + c * SPACING;
           const oy = offsetY + r * SPACING;
-          dots.push({ ox, oy, x: ox, y: oy, vx: 0, vy: 0, phase: (c * 0.35 + r * 0.25) });
+          dots.push({
+            ox, oy,
+            x: ox, y: oy,
+            vx: 0, vy: 0,
+            phase: c * 0.28 + r * 0.22
+          });
         }
       }
     };
@@ -114,9 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
         radius: 0,
-        speed: 440,
-        maxRadius: Math.max(width, height) * 0.95,
-        strength: 16
+        speed: 360,
+        maxRadius: Math.max(width, height) * 1.05
       });
     });
 
@@ -128,25 +160,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth pointer interpolation
-      pointer.x += (pointer.tx - pointer.x) * 0.16;
-      pointer.y += (pointer.ty - pointer.y) * 0.16;
-      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.1;
+      // Framerate-independent exponential smoothing for pointer
+      const prevPx = pointer.x;
+      const prevPy = pointer.y;
+      const lerpFactor = 1 - Math.exp(-12 * dt);
+      pointer.x += (pointer.tx - pointer.x) * lerpFactor;
+      pointer.y += (pointer.ty - pointer.y) * lerpFactor;
+      pointer.vx = (pointer.x - prevPx) / Math.max(dt, 0.001);
+      pointer.vy = (pointer.y - prevPy) / Math.max(dt, 0.001);
+      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * (1 - Math.exp(-7 * dt));
 
       const dark = isDarkTheme();
       const rgb = dark ? '240, 243, 246' : '26, 26, 26';
+      const sprite = dark ? sprites.dark : sprites.light;
 
-      // Soft liquid spotlight gradient following pointer
+      // Liquid ambient caustics when idle + smooth cursor glow
+      const idleAlpha = (1 - pointer.strength * 0.35);
+      const blob1X = width * (0.18 + Math.sin(t * 0.35) * 0.06);
+      const blob1Y = height * (0.45 + Math.cos(t * 0.28) * 0.12);
+      const g1 = ctx.createRadialGradient(blob1X, blob1Y, 0, blob1X, blob1Y, 340);
+      g1.addColorStop(0, `rgba(${rgb}, ${(0.055 * idleAlpha).toFixed(4)})`);
+      g1.addColorStop(0.6, `rgba(${rgb}, ${(0.018 * idleAlpha).toFixed(4)})`);
+      g1.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, width, height);
+
+      const blob2X = width * (0.82 + Math.cos(t * 0.31) * 0.06);
+      const blob2Y = height * (0.55 + Math.sin(t * 0.26) * 0.12);
+      const g2 = ctx.createRadialGradient(blob2X, blob2Y, 0, blob2X, blob2Y, 340);
+      g2.addColorStop(0, `rgba(${rgb}, ${(0.055 * idleAlpha).toFixed(4)})`);
+      g2.addColorStop(0.6, `rgba(${rgb}, ${(0.018 * idleAlpha).toFixed(4)})`);
+      g2.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, width, height);
+
       if (pointer.strength > 0.01) {
-        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 260);
-        grad.addColorStop(0, `rgba(${rgb}, ${(0.065 * pointer.strength).toFixed(4)})`);
-        grad.addColorStop(0.55, `rgba(${rgb}, ${(0.025 * pointer.strength).toFixed(4)})`);
-        grad.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = grad;
+        const gp = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 260);
+        gp.addColorStop(0, `rgba(${rgb}, ${(0.065 * pointer.strength).toFixed(4)})`);
+        gp.addColorStop(0.5, `rgba(${rgb}, ${(0.024 * pointer.strength).toFixed(4)})`);
+        gp.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = gp;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Advance & draw smooth water waves
+      // Advance & render soft water wave rings
       for (let i = waves.length - 1; i >= 0; i--) {
         const w = waves[i];
         w.radius += w.speed * dt;
@@ -155,86 +212,95 @@ document.addEventListener('DOMContentLoaded', () => {
           waves.splice(i, 1);
           continue;
         }
-        const alpha = (1 - progress) * (1 - progress) * 0.14;
-        const ringWidth = 70;
+        const fade = Math.pow(1 - progress, 2.2);
+        const band = 90;
         const wg = ctx.createRadialGradient(
-          w.x, w.y, Math.max(0, w.radius - ringWidth),
-          w.x, w.y, w.radius + ringWidth
+          w.x, w.y, Math.max(0, w.radius - band),
+          w.x, w.y, w.radius + band
         );
         wg.addColorStop(0, `rgba(${rgb}, 0)`);
-        wg.addColorStop(0.5, `rgba(${rgb}, ${alpha.toFixed(4)})`);
+        wg.addColorStop(0.48, `rgba(${rgb}, ${(fade * 0.095).toFixed(4)})`);
+        wg.addColorStop(0.56, `rgba(${rgb}, ${(fade * 0.045).toFixed(4)})`);
         wg.addColorStop(1, `rgba(${rgb}, 0)`);
         ctx.fillStyle = wg;
         ctx.beginPath();
-        ctx.arc(w.x, w.y, w.radius + ringWidth, 0, Math.PI * 2);
+        ctx.arc(w.x, w.y, w.radius + band, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Update & draw fluid dot grid
-      const spring = 120;
-      const damping = 0.84;
+      // Framerate-independent spring-damper physics + sprite blitting
+      const stiffness = 68;
+      const damp = Math.exp(-7.5 * dt);
+      const halfW = width * 0.5;
+      const edgeScale = width * 0.45;
+      const hasWaves = waves.length > 0;
+      const pActive = pointer.strength > 0.01;
 
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
 
-        // Gentle liquid idle drift
-        const idleX = Math.sin(t * 0.9 + d.phase) * 1.4;
-        const idleY = Math.cos(t * 0.8 + d.phase * 1.2) * 1.4;
+        // Flowing harmonic water surface drift
+        const driftX = Math.sin(t * 0.85 + d.phase) * 2.0 + Math.cos(t * 0.45 - d.phase * 0.5) * 1.0;
+        const driftY = Math.cos(t * 0.75 + d.phase * 1.15) * 2.0;
 
-        let fx = (d.ox + idleX - d.x) * spring;
-        let fy = (d.oy + idleY - d.y) * spring;
+        let fx = (d.ox + driftX - d.x) * stiffness;
+        let fy = (d.oy + driftY - d.y) * stiffness;
         let energy = 0;
 
-        // Cursor fluid repulsion + spotlight proximity
-        if (pointer.strength > 0.01) {
+        // Smooth fluid wake & gentle displacement around pointer
+        if (pActive) {
           const dx = d.x - pointer.x;
           const dy = d.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          const influenceRadius = 210;
-          if (dist < influenceRadius && dist > 0.001) {
-            const norm = 1 - dist / influenceRadius;
-            const push = norm * norm * 420 * pointer.strength;
-            fx += (dx / dist) * push;
-            fy += (dy / dist) * push;
-            energy = Math.max(energy, norm * pointer.strength);
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 48400 && distSq > 0.01) { // 220px radius
+            const dist = Math.sqrt(distSq);
+            const norm = 1 - dist / 220;
+            const smooth = norm * norm * (3 - 2 * norm); // cubic smoothstep
+            const push = smooth * 260 * pointer.strength;
+            fx += (dx / dist) * push + pointer.vx * smooth * 0.045;
+            fy += (dy / dist) * push + pointer.vy * smooth * 0.045;
+            energy = Math.max(energy, smooth * pointer.strength);
           }
         }
 
-        // Click water wave impulse on dots
-        for (let j = 0; j < waves.length; j++) {
-          const w = waves[j];
-          const dx = d.x - w.x;
-          const dy = d.y - w.y;
-          const dist = Math.hypot(dx, dy);
-          const band = 55;
-          const delta = Math.abs(dist - w.radius);
-          if (delta < band && dist > 0.001) {
-            const life = 1 - w.radius / w.maxRadius;
-            const waveShape = Math.cos((delta / band) * Math.PI * 0.5);
-            const force = waveShape * life * 680;
-            fx += (dx / dist) * force;
-            fy += (dy / dist) * force;
-            energy = Math.max(energy, waveShape * life);
+        // Multi-crest water wave packet impulse
+        if (hasWaves) {
+          for (let j = 0; j < waves.length; j++) {
+            const w = waves[j];
+            const dx = d.x - w.x;
+            const dy = d.y - w.y;
+            const distSq = dx * dx + dy * dy;
+            const rMax = w.radius + 95;
+            if (distSq < rMax * rMax && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const delta = dist - w.radius;
+              if (Math.abs(delta) < 95) {
+                const life = Math.pow(1 - w.radius / w.maxRadius, 1.6);
+                const envelope = Math.exp(-(delta * delta) / (2 * 34 * 34));
+                const crest = Math.cos(delta * 0.055) * envelope;
+                const force = crest * life * 520;
+                fx += (dx / dist) * force;
+                fy += (dy / dist) * force;
+                energy = Math.max(energy, envelope * life);
+              }
+            }
           }
         }
 
-        d.vx = (d.vx + fx * dt) * damping;
-        d.vy = (d.vy + fy * dt) * damping;
+        d.vx = (d.vx + fx * dt) * damp;
+        d.vy = (d.vy + fy * dt) * damp;
         d.x += d.vx * dt;
         d.y += d.vy * dt;
 
-        // Edge-weighted idle visibility + energy glow
-        const edgeFade = Math.min(1, Math.abs(d.ox - width * 0.5) / (width * 0.42));
-        const baseAlpha = 0.055 + edgeFade * 0.085;
-        const alpha = Math.min(0.42, baseAlpha + energy * 0.28);
-        const radius = 1.05 + energy * 1.15;
+        const edgeFade = Math.min(1, Math.abs(d.ox - halfW) / edgeScale);
+        const alpha = Math.min(0.48, 0.045 + edgeFade * 0.095 + energy * 0.30);
+        const size = 3.2 + energy * 3.6;
 
-        ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(sprite, d.x - size * 0.5, d.y - size * 0.5, size, size);
       }
 
+      ctx.globalAlpha = 1;
       requestAnimationFrame(render);
     };
 
