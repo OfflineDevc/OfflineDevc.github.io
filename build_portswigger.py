@@ -22,15 +22,17 @@ os.makedirs(IMAGES_DST, exist_ok=True)
 os.makedirs(WRITEUPS_DST, exist_ok=True)
 
 # ── Ordered PortSwigger Labs Registry ────────────────────────────────────────
-# (slug, md_file, display_title, category_group, severity, sev_class, short_badge, date, description)
+# (slug, md_file, display_title, category_group, difficulty, diff_class, short_badge, date, description)
+TOTAL_LABS_IN_TRACK = 20
+
 LABS = [
     (
         "portswigger-lab01-idor",
         "lab01-idor.md",
         "Lab 01: Insecure Direct Object References (IDOR)",
         "Access Control & Auth",
-        "High",
-        "diff-hard",
+        "Apprentice",
+        "diff-easy",
         "Lab 01",
         "18 Dec 2026",
         "Exploiting missing server-side authorization on sequential live-chat transcript filenames (2.txt → 1.txt) to leak another user's credentials.",
@@ -40,8 +42,8 @@ LABS = [
         "lab02-multi-step-access-control.md",
         "Lab 02: Multi-Step Process with No Access Control",
         "Access Control & Auth",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 02",
         "18 Dec 2026",
         "Bypassing administrative authorization on POST /admin-roles by replaying the unprotected confirmed=true confirmation step with a low-privileged session.",
@@ -51,8 +53,8 @@ LABS = [
         "lab03-2fa-broken-logic.md",
         "Lab 03: 2FA Broken Logic",
         "Access Control & Auth",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 03",
         "18 Dec 2026",
         "Manipulating the client-controlled verify cookie on /login2 and brute-forcing the 4-digit OTP without rate limiting to hijack a victim account.",
@@ -62,8 +64,8 @@ LABS = [
         "lab04-password-reset-poisoning.md",
         "Lab 04: Password Reset Poisoning via Middleware",
         "Access Control & Auth",
-        "High",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 04",
         "18 Dec 2026",
         "Injecting an attacker-controlled X-Forwarded-Host header into POST /forgot-password to hijack the victim's reset token via exploit server logs.",
@@ -73,8 +75,8 @@ LABS = [
         "lab05-insufficient-workflow-validation.md",
         "Lab 05: Insufficient Workflow Validation",
         "Business Logic & API",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 05",
         "19 Dec 2026",
         "Skipping payment validation on POST /cart/checkout by replaying GET /cart/order-confirmation?order-confirmed=true directly in Burp Repeater.",
@@ -84,8 +86,8 @@ LABS = [
         "lab06-infinite-money-logic-flow.md",
         "Lab 06: Infinite Money Logic Flaw",
         "Business Logic & API",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 06",
         "19 Dec 2026",
         "Chaining the reusable 30% SIGNUP30 coupon with $10 gift card purchases and full-value redemptions via Burp Macros & Intruder for unlimited credit.",
@@ -95,8 +97,8 @@ LABS = [
         "lab07-mass-assignment.md",
         "Lab 07: Exploiting a Mass Assignment Vulnerability",
         "Business Logic & API",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 07",
         "20 Dec 2026",
         "Discovering the hidden chosen_discount property in GET /api/checkout and injecting percentage: 100 into POST /api/checkout to buy items for free.",
@@ -106,8 +108,8 @@ LABS = [
         "lab08-sspp-query-string.md",
         "Lab 08: Server-Side Parameter Pollution in Query String",
         "Business Logic & API",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 08",
         "20 Dec 2026",
         "Injecting %26field=reset_token into POST /forgot-password to pollute internal API query strings and extract the administrator's reset token.",
@@ -117,7 +119,7 @@ LABS = [
         "lab09-multi-endpoint-race-conditions.md",
         "Lab 09: Multi-Endpoint Race Conditions",
         "Race Conditions",
-        "High",
+        "Practitioner",
         "diff-medium",
         "Lab 09",
         "20 Dec 2026",
@@ -128,7 +130,7 @@ LABS = [
         "lab10-rate-limit-race-conditions.md",
         "Lab 10: Bypassing Rate Limits via Race Conditions",
         "Race Conditions",
-        "High",
+        "Practitioner",
         "diff-medium",
         "Lab 10",
         "20 Dec 2026",
@@ -139,8 +141,8 @@ LABS = [
         "lab11-blind-sqli-conditional-errors.md",
         "Lab 11: Blind SQL Injection with Conditional Errors",
         "Injection",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 11",
         "20 Dec 2026",
         "Triggering conditional Oracle 1/0 runtime errors (HTTP 500 vs 200) via the TrackingId cookie to exfiltrate the 20-character admin password.",
@@ -150,8 +152,8 @@ LABS = [
         "lab12-blind-sqli-oob.md",
         "Lab 12: Blind SQL Injection with OOB Exfiltration",
         "Injection",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 12",
         "21 Dec 2026",
         "Using Oracle EXTRACTVALUE/xmltype XXE in TrackingId to exfiltrate the administrator password over a single Burp Collaborator DNS lookup.",
@@ -161,8 +163,8 @@ LABS = [
         "lab13-nosql-operator-injection.md",
         "Lab 13: NoSQL Operator Injection (Unknown Fields)",
         "Injection",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 13",
         "21 Dec 2026",
         "Injecting MongoDB $ne and $where JavaScript expressions in POST /login to enumerate Object.keys(this) and extract the hidden newPwdTkn reset token.",
@@ -172,8 +174,8 @@ LABS = [
         "lab14-blind-os-command-injection-oob.md",
         "Lab 14: Blind OS Command Injection (OOB Exfiltration)",
         "Injection",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 14",
         "22 Dec 2026",
         "Injecting ||nslookup `whoami`.<collaborator>|| into POST /feedback/submit to exfiltrate the OS username via Burp Collaborator DNS logs.",
@@ -183,8 +185,8 @@ LABS = [
         "lab15-polyglot-webshell-upload.md",
         "Lab 15: RCE via Polyglot Web Shell Upload",
         "File Upload & RCE",
-        "Critical",
-        "diff-hard",
+        "Practitioner",
+        "diff-medium",
         "Lab 15",
         "22 Dec 2026",
         "Embedding PHP command execution into JPEG Comment metadata using exiftool to bypass image validation and achieve RCE via /files/avatars/shell.php.",
@@ -194,7 +196,7 @@ LABS = [
         "lab16-webshell-race-condition.md",
         "Lab 16: Web Shell Upload via Race Condition",
         "File Upload & RCE",
-        "Critical",
+        "Expert",
         "diff-hard",
         "Lab 16",
         "22 Dec 2026",
@@ -202,19 +204,17 @@ LABS = [
     ),
 ]
 
-CATEGORY_ORDER = [
-    ("Access Control & Auth", "ACCESS CONTROL & AUTH", "dot-hard",   "diff-hard"),
-    ("Business Logic & API",  "BUSINESS LOGIC & API",  "dot-medium", "diff-medium"),
-    ("Race Conditions",       "RACE CONDITIONS",       "dot-medium", "diff-medium"),
-    ("Injection",             "INJECTION",             "dot-hard",   "diff-hard"),
-    ("File Upload & RCE",     "FILE UPLOAD & RCE",     "dot-easy",   "diff-easy"),
+LEVEL_ORDER = [
+    ("Apprentice",   "APPRENTICE",   "dot-easy",   "diff-easy"),
+    ("Practitioner", "PRACTITIONER", "dot-medium", "diff-medium"),
+    ("Expert",       "EXPERT",       "dot-hard",   "diff-hard"),
 ]
 
 # ── Sidebar Generator ────────────────────────────────────────────────────────
 def generate_sidebar_html(current_slug):
-    groups = {cat: [] for cat, _, _, _ in CATEGORY_ORDER}
-    for slug, _, title, cat, sev, sev_cls, short_badge, _, _ in LABS:
-        groups[cat].append((slug, title, short_badge))
+    groups = {lvl: [] for lvl, _, _, _ in LEVEL_ORDER}
+    for slug, _, title, cat, diff, diff_cls, short_badge, _, _ in LABS:
+        groups[diff].append((slug, title, short_badge))
 
     html = [
         '<aside class="writeup-sidebar" id="sidebar">',
@@ -227,13 +227,13 @@ def generate_sidebar_html(current_slug):
         '  </div>',
         '  <div class="sidebar-header">',
         '    <span>PORTSWIGGER LABS</span>',
-        f'    <span>{len(LABS)} LABS</span>',
+        f'    <span>{len(LABS)} / {TOTAL_LABS_IN_TRACK} DONE</span>',
         '  </div>',
         '  <nav class="sidebar-menu">',
     ]
 
-    for cat_key, label, dot_cls, badge_cls in CATEGORY_ORDER:
-        items = groups[cat_key]
+    for lvl_key, label, dot_cls, badge_cls in LEVEL_ORDER:
+        items = groups[lvl_key]
         lab_word = "LAB" if len(items) == 1 else "LABS"
         html.append('    <div class="sidebar-group">')
         html.append('      <div class="sidebar-group-header">')

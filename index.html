@@ -105,8 +105,8 @@
           <span class="stat-label">Published Walkthroughs</span>
         </div>
         <div class="stat-box">
-          <span class="stat-num">100%</span>
-          <span class="stat-label">OSCP-Aligned Chains</span>
+          <span class="stat-num">16 / 20</span>
+          <span class="stat-label">PortSwigger Labs Completed</span>
         </div>
         <div class="stat-box">
           <span class="stat-num">100%</span>
@@ -304,18 +304,16 @@
     <div class="section-inner">
       <div class="section-header-row">
         <div>
-          <h2 class="section-title">PortSwigger Web Security Academy (Labs 1–16)</h2>
-          <p class="section-sub">Formal web application penetration testing writeups: Executive Summary → Vulnerability Background → Exploitation → Remediation.</p>
+          <h2 class="section-title">PortSwigger Web Security Academy (16 / 20 Completed)</h2>
+          <p class="section-sub">Progress: 16 of 20 labs completed (80%) · Executive Summary → Vulnerability Background → Exploitation → Remediation.</p>
         </div>
 
         <!-- Filter Buttons -->
         <div class="filter-row">
           <button class="filter-btn active" data-filter="all">All (16)</button>
-          <button class="filter-btn" data-filter="access-auth">Access &amp; Auth (4)</button>
-          <button class="filter-btn" data-filter="business-logic">Business Logic (4)</button>
-          <button class="filter-btn" data-filter="race-condition">Race Conditions (2)</button>
-          <button class="filter-btn" data-filter="injection">Injection (4)</button>
-          <button class="filter-btn" data-filter="file-upload">File Upload (2)</button>
+          <button class="filter-btn" data-filter="apprentice">Apprentice (1)</button>
+          <button class="filter-btn" data-filter="practitioner">Practitioner (14)</button>
+          <button class="filter-btn" data-filter="expert">Expert (1)</button>
         </div>
       </div>
 
@@ -323,225 +321,225 @@
       <div class="writeup-grid" id="portswigger-grid">
 
         <!-- Lab 01 -->
-        <div class="writeup-card" data-tags="access-auth portswigger idor">
+        <div class="writeup-card" data-tags="apprentice access-auth portswigger idor">
           <div class="card-top-meta">
-            <span class="badge diff-hard">High</span>
+            <span class="badge diff-easy">Apprentice</span>
             <span class="badge badge-os">Access Control</span>
           </div>
           <h3 class="card-title">Lab 01: Insecure Direct Object References (IDOR)</h3>
           <p class="card-summary">Live chat transcript download analysis → sequential filename discovery (2.txt) → Burp Proxy interception → modifying reference to 1.txt to expose victim chat credentials.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 1 / 20</span>
             <a href="writeups/portswigger-lab01-idor.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 02 -->
-        <div class="writeup-card" data-tags="access-auth portswigger access-control">
+        <div class="writeup-card" data-tags="practitioner access-auth portswigger access-control">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">Access Control</span>
           </div>
           <h3 class="card-title">Lab 02: Multi-Step Process with No Access Control</h3>
           <p class="card-summary">Comparing admin and standard user sessions → Step 1 authorization block on /admin-roles → replaying unprotected confirmed=true Step 2 request with wiener session to escalate privileges.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 2 / 20</span>
             <a href="writeups/portswigger-lab02-multi-step-access-control.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 03 -->
-        <div class="writeup-card" data-tags="access-auth portswigger 2fa">
+        <div class="writeup-card" data-tags="practitioner access-auth portswigger 2fa">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">Authentication</span>
           </div>
           <h3 class="card-title">Lab 03: 2FA Broken Logic</h3>
           <p class="card-summary">Mapping /email 2FA flow → tampering client-controlled verify=carlos cookie on /login2 → brute-forcing 4-digit mfa-code via Burp Intruder Sniper attack → 302 session hijack.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 3 / 20</span>
             <a href="writeups/portswigger-lab03-2fa-broken-logic.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 04 -->
-        <div class="writeup-card" data-tags="access-auth portswigger host-header">
+        <div class="writeup-card" data-tags="practitioner access-auth portswigger host-header">
           <div class="card-top-meta">
-            <span class="badge diff-hard">High</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">Authentication</span>
           </div>
           <h3 class="card-title">Lab 04: Password Reset Poisoning via Middleware</h3>
           <p class="card-summary">Probing POST /forgot-password → injecting X-Forwarded-Host pointing to exploit server → capturing victim temp-forgot-password-token in access logs → full account takeover.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 4 / 20</span>
             <a href="writeups/portswigger-lab04-password-reset-poisoning.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 05 -->
-        <div class="writeup-card" data-tags="business-logic portswigger workflow">
+        <div class="writeup-card" data-tags="practitioner business-logic portswigger workflow">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">Business Logic</span>
           </div>
           <h3 class="card-title">Lab 05: Insufficient Workflow Validation</h3>
           <p class="card-summary">Mapping legitimate checkout flow → bypassing INSUFFICIENT_FUNDS on POST /cart/checkout by directly replaying GET /cart/order-confirmation?order-confirmed=true.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 5 / 20</span>
             <a href="writeups/portswigger-lab05-insufficient-workflow-validation.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 06 -->
-        <div class="writeup-card" data-tags="business-logic portswigger arbitrage">
+        <div class="writeup-card" data-tags="practitioner business-logic portswigger arbitrage">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">Business Logic</span>
           </div>
           <h3 class="card-title">Lab 06: Infinite Money Logic Flaw</h3>
           <p class="card-summary">Newsletter 30% SIGNUP30 coupon + $10 gift card purchase ($7 cost → $10 store credit) → automating buy-coupon-redeem loop with Burp Macros &amp; Intruder to buy target jacket.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 6 / 20</span>
             <a href="writeups/portswigger-lab06-infinite-money-logic-flow.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 07 -->
-        <div class="writeup-card" data-tags="business-logic portswigger mass-assignment api">
+        <div class="writeup-card" data-tags="practitioner business-logic portswigger mass-assignment api">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">API Security</span>
           </div>
           <h3 class="card-title">Lab 07: Exploiting a Mass Assignment Vulnerability</h3>
           <p class="card-summary">Inspecting GET /api/checkout JSON response → discovering hidden chosen_discount property → injecting percentage: 100 into POST /api/checkout for a zero-cost purchase.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 7 / 20</span>
             <a href="writeups/portswigger-lab07-mass-assignment.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 08 -->
-        <div class="writeup-card" data-tags="business-logic portswigger sspp">
+        <div class="writeup-card" data-tags="practitioner business-logic portswigger sspp">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">SSPP / API</span>
           </div>
           <h3 class="card-title">Lab 08: Server-Side Parameter Pollution in Query String</h3>
           <p class="card-summary">Testing %26 injection on POST /forgot-password → Intruder discovery of hidden field parameter → inspecting forgotPassword.js for reset_token → admin password reset.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 8 / 20</span>
             <a href="writeups/portswigger-lab08-sspp-query-string.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 09 -->
-        <div class="writeup-card" data-tags="race-condition portswigger toctou">
+        <div class="writeup-card" data-tags="practitioner race-condition portswigger toctou">
           <div class="card-top-meta">
-            <span class="badge diff-medium">High</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">Race Condition</span>
           </div>
           <h3 class="card-title">Lab 09: Multi-Endpoint Race Conditions</h3>
           <p class="card-summary">Gift card redemption → racing POST /cart/checkout against multiple parallel POST /cart requests via HTTP/2 single-packet Repeater groups to purchase jacket mid-checkout.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 9 / 20</span>
             <a href="writeups/portswigger-lab09-multi-endpoint-race-conditions.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 10 -->
-        <div class="writeup-card" data-tags="race-condition portswigger turbo-intruder">
+        <div class="writeup-card" data-tags="practitioner race-condition portswigger turbo-intruder">
           <div class="card-top-meta">
-            <span class="badge diff-medium">High</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">Race Condition</span>
           </div>
           <h3 class="card-title">Lab 10: Bypassing Rate Limits via Race Conditions</h3>
           <p class="card-summary">Identifying 3-attempt login lockout → parallel Repeater verification → Turbo Intruder HTTP/2 single-packet bursts (Engine.BURP2) to brute-force carlos's password.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 10 / 20</span>
             <a href="writeups/portswigger-lab10-rate-limit-race-conditions.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 11 -->
-        <div class="writeup-card" data-tags="injection portswigger sqli oracle">
+        <div class="writeup-card" data-tags="practitioner injection portswigger sqli oracle">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">SQL Injection</span>
           </div>
           <h3 class="card-title">Lab 11: Blind SQL Injection with Conditional Errors</h3>
           <p class="card-summary">Oracle SQL fingerprinting via TrackingId cookie → TO_CHAR(1/0) conditional error oracle (HTTP 500 vs 200) → Cluster Bomb extraction of 20-char admin password.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 11 / 20</span>
             <a href="writeups/portswigger-lab11-blind-sqli-conditional-errors.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 12 -->
-        <div class="writeup-card" data-tags="injection portswigger sqli oast">
+        <div class="writeup-card" data-tags="practitioner injection portswigger sqli oast">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">OAST SQLi</span>
           </div>
           <h3 class="card-title">Lab 12: Blind SQL Injection with OOB Exfiltration</h3>
           <p class="card-summary">Oracle EXTRACTVALUE + xmltype XXE injection in TrackingId cookie → single-request DNS exfiltration of administrator password to Burp Collaborator.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 12 / 20</span>
             <a href="writeups/portswigger-lab12-blind-sqli-oob.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 13 -->
-        <div class="writeup-card" data-tags="injection portswigger nosql mongodb">
+        <div class="writeup-card" data-tags="practitioner injection portswigger nosql mongodb">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">NoSQL Injection</span>
           </div>
           <h3 class="card-title">Lab 13: NoSQL Operator Injection (Unknown Fields)</h3>
           <p class="card-summary">MongoDB $ne and $where JS injection on POST /login → Cluster Bomb enumeration of Object.keys(this) → extracting hidden newPwdTkn token to reset carlos's password.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 13 / 20</span>
             <a href="writeups/portswigger-lab13-nosql-operator-injection.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 14 -->
-        <div class="writeup-card" data-tags="injection portswigger os-cmd oast">
+        <div class="writeup-card" data-tags="practitioner injection portswigger os-cmd oast">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">OS Command Inj</span>
           </div>
           <h3 class="card-title">Lab 14: Blind OS Command Injection (OOB Exfiltration)</h3>
           <p class="card-summary">Feedback form email parameter injection → ||nslookup `whoami`.&lt;collaborator&gt;|| → exfiltrating OS username peter-kaWj9i via Burp Collaborator DNS lookup.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 14 / 20</span>
             <a href="writeups/portswigger-lab14-blind-os-command-injection-oob.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 15 -->
-        <div class="writeup-card" data-tags="file-upload portswigger rce polyglot">
+        <div class="writeup-card" data-tags="practitioner file-upload portswigger rce polyglot">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-medium">Practitioner</span>
             <span class="badge badge-os">File Upload / RCE</span>
           </div>
           <h3 class="card-title">Lab 15: RCE via Polyglot Web Shell Upload</h3>
           <p class="card-summary">Bypassing image content validation by embedding PHP command execution into JPEG Comment metadata via exiftool → executing cat /home/carlos/secret via shell.php.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 15 / 20</span>
             <a href="writeups/portswigger-lab15-polyglot-webshell-upload.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>
 
         <!-- Lab 16 -->
-        <div class="writeup-card" data-tags="file-upload portswigger race-condition rce">
+        <div class="writeup-card" data-tags="expert file-upload portswigger race-condition rce">
           <div class="card-top-meta">
-            <span class="badge diff-hard">Critical</span>
+            <span class="badge diff-hard">Expert</span>
             <span class="badge badge-os">File Upload / Race</span>
           </div>
           <h3 class="card-title">Lab 16: Web Shell Upload via Race Condition</h3>
           <p class="card-summary">Exploiting upload-first/validate-later avatar handling → racing 1 POST /my-account/avatar against 9 parallel GET /files/avatars/shell2.php requests to read carlos's secret.</p>
           <div class="card-footer">
-            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · 16 / 20</span>
             <a href="writeups/portswigger-lab16-webshell-race-condition.html" class="card-link">Read Walkthrough →</a>
           </div>
         </div>

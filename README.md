@@ -20,26 +20,26 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Internal** | THM | Linux (Ubuntu) | Hard | WordPress WPScan, Docker Container Pivot, Jenkins Hydra HTTP-POST, SSH Tunnel |
 | **Retro** | THM | Windows (Server 2016) | Hard | WordPress Credential Leak, Theme 404.php RCE, JuicyPotato Token Impersonation |
 
-### PortSwigger Web Security Academy (Labs 1–16)
+### PortSwigger Web Security Academy (16 / 20 Completed)
 
-| Lab | Category | Severity | Key Attack Vectors & Techniques |
+| Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
-| **Lab 01: IDOR** | Access Control | High | Sequential Chat Transcript Enumeration (`2.txt` → `1.txt`) |
-| **Lab 02: Multi-Step Access Control** | Access Control | Critical | Unprotected `confirmed=true` Confirmation Step Replay (`/admin-roles`) |
-| **Lab 03: 2FA Broken Logic** | Authentication | Critical | Client-Controlled `verify` Cookie Tampering, 4-Digit OTP Brute Force |
-| **Lab 04: Password Reset Poisoning** | Authentication | High | `X-Forwarded-Host` Middleware Injection, Reset Token Hijack |
-| **Lab 05: Insufficient Workflow Validation** | Business Logic | Critical | Payment Bypass via Direct `GET /cart/order-confirmation` Replay |
-| **Lab 06: Infinite Money Logic Flaw** | Business Logic | Critical | `SIGNUP30` + Gift Card Arbitrage Loop via Burp Macros & Intruder |
-| **Lab 07: Mass Assignment** | API Security | Critical | Hidden `chosen_discount` JSON Injection in `POST /api/checkout` |
-| **Lab 08: Server-Side Parameter Pollution** | SSPP / API | Critical | `%26field=reset_token` Internal Query Pollution on `/forgot-password` |
-| **Lab 09: Multi-Endpoint Race Conditions** | Race Conditions | High | HTTP/2 Single-Packet Parallel `POST /cart` + `POST /cart/checkout` |
-| **Lab 10: Rate Limit Race Conditions** | Race Conditions | High | Turbo Intruder `Engine.BURP2` Single-Packet Login Brute Force |
-| **Lab 11: Blind SQLi (Conditional Errors)** | Injection | Critical | Oracle `1/0` Runtime Error Oracle (`500` vs `200`) on `TrackingId` |
-| **Lab 12: Blind SQLi (OOB Exfiltration)** | Injection | Critical | Oracle `EXTRACTVALUE`/`xmltype` XXE DNS Exfiltration via Collaborator |
-| **Lab 13: NoSQL Operator Injection** | Injection | Critical | MongoDB `$ne` / `$where` JS Injection, `Object.keys(this)` Enumeration |
-| **Lab 14: Blind OS Command Injection (OOB)** | Injection | Critical | `nslookup` Command Substitution DNS Exfiltration via Collaborator |
-| **Lab 15: Polyglot Web Shell Upload** | File Upload / RCE | Critical | `exiftool` JPEG EXIF Comment PHP Injection (`/files/avatars/shell.php`) |
-| **Lab 16: Web Shell Upload (Race Condition)** | File Upload / RCE | Critical | Upload-First/Validate-Later Race Window (`POST` vs 9 Parallel `GET`s) |
+| **Lab 01: IDOR** | Access Control | Apprentice | Sequential Chat Transcript Enumeration (`2.txt` → `1.txt`) |
+| **Lab 02: Multi-Step Access Control** | Access Control | Practitioner | Unprotected `confirmed=true` Confirmation Step Replay (`/admin-roles`) |
+| **Lab 03: 2FA Broken Logic** | Authentication | Practitioner | Client-Controlled `verify` Cookie Tampering, 4-Digit OTP Brute Force |
+| **Lab 04: Password Reset Poisoning** | Authentication | Practitioner | `X-Forwarded-Host` Middleware Injection, Reset Token Hijack |
+| **Lab 05: Insufficient Workflow Validation** | Business Logic | Practitioner | Payment Bypass via Direct `GET /cart/order-confirmation` Replay |
+| **Lab 06: Infinite Money Logic Flaw** | Business Logic | Practitioner | `SIGNUP30` + Gift Card Arbitrage Loop via Burp Macros & Intruder |
+| **Lab 07: Mass Assignment** | API Security | Practitioner | Hidden `chosen_discount` JSON Injection in `POST /api/checkout` |
+| **Lab 08: Server-Side Parameter Pollution** | SSPP / API | Practitioner | `%26field=reset_token` Internal Query Pollution on `/forgot-password` |
+| **Lab 09: Multi-Endpoint Race Conditions** | Race Conditions | Practitioner | HTTP/2 Single-Packet Parallel `POST /cart` + `POST /cart/checkout` |
+| **Lab 10: Rate Limit Race Conditions** | Race Conditions | Practitioner | Turbo Intruder `Engine.BURP2` Single-Packet Login Brute Force |
+| **Lab 11: Blind SQLi (Conditional Errors)** | Injection | Practitioner | Oracle `1/0` Runtime Error Oracle (`500` vs `200`) on `TrackingId` |
+| **Lab 12: Blind SQLi (OOB Exfiltration)** | Injection | Practitioner | Oracle `EXTRACTVALUE`/`xmltype` XXE DNS Exfiltration via Collaborator |
+| **Lab 13: NoSQL Operator Injection** | Injection | Practitioner | MongoDB `$ne` / `$where` JS Injection, `Object.keys(this)` Enumeration |
+| **Lab 14: Blind OS Command Injection (OOB)** | Injection | Practitioner | `nslookup` Command Substitution DNS Exfiltration via Collaborator |
+| **Lab 15: Polyglot Web Shell Upload** | File Upload / RCE | Practitioner | `exiftool` JPEG EXIF Comment PHP Injection (`/files/avatars/shell.php`) |
+| **Lab 16: Web Shell Upload (Race Condition)** | File Upload / RCE | Expert | Upload-First/Validate-Later Race Window (`POST` vs 9 Parallel `GET`s) |
 
 ## Author Profiles
 
