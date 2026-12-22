@@ -318,7 +318,7 @@
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
 <li><strong>Reconnaissance &amp; Feature Mapping</strong>: Accessed the target web application and identified the <strong>Live Chat</strong> feature offering a <strong>View transcript</strong> download function.</li>
-<li><strong>Traffic Analysis</strong>: Observed that clicking <strong>View transcript</strong> triggered a download for a sequentially named file (<code>x.txt</code>, where <code>x</code> increments based on the number of downloads, e.g., <code>2.txt</code>), suggesting the existence of earlier transcripts such as <code>1.txt</code>.</li>
+<li><strong>Traffic Analysis</strong>: Observed that clicking <strong>View transcript</strong> triggered a download for a sequentially named file (<code>x.txt</code>, where <code>x</code> increments based on the number of downloads), suggesting the existence of earlier transcripts such as <code>1.txt</code>.</li>
 <li><strong>Request Interception &amp; Parameter Tampering</strong>: Intercepted the transcript download request in Burp Suite Proxy, forwarded the initial <code>POST</code> download action, and modified the subsequent file reference from <code>x.txt</code> to <code>1.txt</code>.</li>
 <li><strong>Sensitive Data Exposure</strong>: Successfully retrieved <code>1.txt</code>, exposing another user's private chat transcript (containing credentials) to complete the lab.</li>
 </ol>
@@ -354,14 +354,14 @@ SELECT * FROM receipts WHERE id = $_GET['id'];
 <p>We identified a <strong>Live Chat</strong> feature on the application.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218135153.png" /></p>
 <h3 id="32-observing-the-transcript-download-request">3.2 Observing the Transcript Download Request</h3>
-<p>Clicking <strong>View transcript</strong> downloaded a sequentially numbered file (<code>x.txt</code>, where <code>x</code> depends on how many times a transcript has been downloaded—in this session, <code>2.txt</code>). This sequential naming convention immediately raised the hypothesis that <code>1.txt</code> might exist and contain another user's conversation. Inspecting the request flow in the browser's Network panel confirmed how the transcript was fetched.</p>
+<p>Clicking <strong>View transcript</strong> downloaded a sequentially numbered file (<code>x.txt</code>, where <code>x</code> depends on how many times a transcript has been downloaded). This sequential naming convention immediately raised the hypothesis that <code>1.txt</code> might exist and contain another user's conversation. Inspecting the request flow in the browser's Network panel confirmed how the transcript was fetched.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218135312.png" /></p>
 <h3 id="33-intercepting-amp-tampering-via-burp-suite-proxy">3.3 Intercepting &amp; Tampering via Burp Suite Proxy</h3>
 <p>We enabled <strong>Intercept</strong> in Burp Suite Proxy and clicked <strong>View transcript</strong> again to inspect each request in sequence.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218135356.png" /></p>
 <p>The first intercepted request handled the initial chat submission/download trigger and contained no directly modifiable filename parameter.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218140430.png" /></p>
-<p>After forwarding the initial <code>POST</code> download-transcript request, a subsequent request was intercepted referencing the sequential static transcript filename <code>x.txt</code> (depending on the download count, e.g., <code>2.txt</code>).</p>
+<p>After forwarding the initial <code>POST</code> download-transcript request, a subsequent request was intercepted referencing the sequential static transcript filename <code>x.txt</code>.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218140510.png" /></p>
 <p>We modified the filename parameter from <code>x.txt</code> to <code>1.txt</code> and prepared to forward the tampered request.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218140537.png" /></p>
