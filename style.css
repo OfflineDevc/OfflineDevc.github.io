@@ -1488,9 +1488,37 @@ blockquote p:last-child {
   gap: 8px;
 }
 
+.platform-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.platform-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.card-platform-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-label-with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
 .section-platform-pill {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 600;

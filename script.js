@@ -776,8 +776,19 @@ document.addEventListener('DOMContentLoaded', () => {
       card.style.setProperty('--cy', `${e.clientY - rect.top}px`);
     });
 
-    // Render subtle monospace tech pills above card-footer
+    // Render subtle monospace tech pills above card-footer + platform logo icon
     const footer = card.querySelector('.card-footer');
+    if (footer) {
+      const platSpan = footer.querySelector('span:first-child');
+      if (platSpan && !platSpan.querySelector('svg')) {
+        const isPs = (card.dataset.tags || '').includes('portswigger');
+        const svg = isPs
+          ? '<svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M7.5 14h9"/></svg>'
+          : '<svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.705 0C7.54 0 4.908 2.13 4.173 5.047A4.226 4.226 0 0 0 0 9.248a4.226 4.226 0 0 0 4.226 4.226h6.479A4.226 4.226 0 0 0 14.93 9.248a4.21 4.21 0 0 0-1.733-3.4C12.95 2.56 11.937 0 10.705 0zm0 1.588c.983 0 1.869.924 2.388 2.44a4.19 4.19 0 0 0-2.388-.744 4.19 4.19 0 0 0-2.387.744c.518-1.516 1.404-2.44 2.387-2.44zM19.774 10.526a4.226 4.226 0 0 0-4.226 4.226 4.226 4.226 0 0 0 4.226 4.226A4.226 4.226 0 0 0 24 14.752a4.226 4.226 0 0 0-4.226-4.226z"/></svg>';
+        platSpan.classList.add('card-platform-label');
+        platSpan.innerHTML = `${svg}<span>${platSpan.textContent}</span>`;
+      }
+    }
     if (footer && !card.querySelector('.card-tags-row')) {
       const rawTags = (card.dataset.tags || '').split(/\s+/).filter(Boolean);
       const techTags = rawTags.filter(t => !skipTags.has(t.toLowerCase())).slice(0, 3);
