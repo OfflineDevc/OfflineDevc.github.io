@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kun Poonkasetvatana (@OfflineDevc) — Offensive Security & Technical Writeups Archive</title>
+  <meta name="description" content="Offensive security research, TryHackMe walkthroughs (11 machines), and PortSwigger Web Security Academy writeups (16 labs) by Kun Poonkasetvatana (@OfflineDevc)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://OfflineDevc.github.io/" />
+  <meta property="og:title" content="Kun Poonkasetvatana (@OfflineDevc) — Security Research & Writeups Archive" />
+  <meta property="og:description" content="27 technical penetration testing writeups across TryHackMe (11) and PortSwigger Web Security Academy (16)." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316191E'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='28' font-weight='bold' fill='%234ADE80'%3E%3E_%3C/text%3E%3C/svg%3E" />
   <!-- Immediate Theme Application (Prevents FOUT) -->
   <script>
     (function() {
@@ -17,7 +24,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6.2" />
+  <link rel="stylesheet" href="style.css?v=6.3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -120,11 +127,22 @@
     </div>
   </header>
 
-  <!-- PLATFORM TABS (MINIMALIST) -->
-  <div class="platform-tabs-inline" role="tablist" aria-label="Filter writeups by platform">
-    <button class="filter-btn platform-tab-btn active" type="button" data-platform="all">All Platforms (27)</button>
-    <button class="filter-btn platform-tab-btn" type="button" data-platform="thm">TryHackMe (11)</button>
-    <button class="filter-btn platform-tab-btn" type="button" data-platform="portswigger">PortSwigger Academy (16)</button>
+  <!-- PLATFORM TABS & SEARCH BAR -->
+  <div class="platform-tabs-inline">
+    <div class="platform-tabs-group" role="tablist" aria-label="Filter writeups by platform">
+      <button class="filter-btn platform-tab-btn active" type="button" data-platform="all">All Platforms (27)</button>
+      <button class="filter-btn platform-tab-btn" type="button" data-platform="thm">TryHackMe (11)</button>
+      <button class="filter-btn platform-tab-btn" type="button" data-platform="portswigger">PortSwigger Academy (16)</button>
+    </div>
+
+    <div class="archive-search-wrap">
+      <svg class="archive-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" id="archiveSearch" class="archive-search-input" placeholder="Search writeups (e.g. SQLi, IDOR, Race)..." aria-label="Search writeups" />
+      <span class="search-kbd">Ctrl+K</span>
+    </div>
   </div>
 
   <!-- WRITEUPS SECTION -->
@@ -568,6 +586,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=6.2"></script>
+  <script src="script.js?v=6.3"></script>
 </body>
 </html>

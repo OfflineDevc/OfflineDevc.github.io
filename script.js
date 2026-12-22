@@ -331,10 +331,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Platform Switcher (All / TryHackMe / PortSwigger)
+  // 2. Platform Switcher + Unified Real-Time Search & Filter
   const platformTabs = document.querySelectorAll('.platform-tab-btn');
   const thmSection = document.getElementById('writeups');
   const psSection = document.getElementById('portswigger');
+  const searchInput = document.getElementById('archiveSearch');
+
+  const applySectionFilters = () => {
+    const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    document.querySelectorAll('.section').forEach(section => {
+      const grid = section.querySelector('.writeup-grid');
+      if (!grid) return;
+      const activeBtn = section.querySelector('.filter-row .filter-btn.active');
+      const filter = activeBtn ? activeBtn.dataset.filter : 'all';
+      const cards = grid.querySelectorAll('.writeup-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const tags = (card.dataset.tags || '').toLowerCase();
+        const text = card.innerText.toLowerCase();
+        const matchesFilter = (filter === 'all' || tags.includes(filter));
+        const matchesSearch = (!q || text.includes(q) || tags.includes(q));
+        const show = matchesFilter && matchesSearch;
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
+      });
+
+      let emptyMsg = grid.querySelector('.search-empty-msg');
+      if (visibleCount === 0 && q) {
+        if (!emptyMsg) {
+          emptyMsg = document.createElement('div');
+          emptyMsg.className = 'search-empty-msg';
+          grid.appendChild(emptyMsg);
+        }
+        emptyMsg.textContent = `No writeups matching "${searchInput.value.trim()}" in this section.`;
+        emptyMsg.style.display = 'block';
+      } else if (emptyMsg) {
+        emptyMsg.style.display = 'none';
+      }
+    });
+  };
 
   const applyPlatformFilter = (platform) => {
     platformTabs.forEach(t => t.classList.toggle('active', t.dataset.platform === platform));
@@ -355,29 +391,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  if (searchInput) {
+    searchInput.addEventListener('input', applySectionFilters);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+        searchInput.value = '';
+        applySectionFilters();
+        searchInput.blur();
+      }
+    });
+  }
+
   // 2b. Filter Buttons on Homepage Bento Grids (scoped per section)
   const filterRows = document.querySelectorAll('.filter-row');
 
   filterRows.forEach(row => {
     const section = row.closest('.section') || document;
     const filterBtns = row.querySelectorAll('.filter-btn');
-    const cards = section.querySelectorAll('.writeup-card');
 
-    if (filterBtns.length > 0 && cards.length > 0) {
+    if (filterBtns.length > 0) {
       filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           filterBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-
-          const filter = btn.dataset.filter;
-          cards.forEach(card => {
-            const tags = card.dataset.tags || '';
-            if (filter === 'all' || tags.includes(filter)) {
-              card.style.display = 'flex';
-            } else {
-              card.style.display = 'none';
-            }
-          });
+          applySectionFilters();
         });
       });
     }
@@ -472,28 +516,43 @@ document.addEventListener('DOMContentLoaded', () => {
     onScroll();
   }
 
-  // 6. Image Lightbox Zoom Modal
-  const images = document.querySelectorAll('.writeup-content img');
+  // 6. Upgraded Image Lightbox Gallery (Prev/Next + Keyboard + Counter)
+  const images = Array.from(document.querySelectorAll('.writeup-content img'));
   if (images.length > 0) {
+    let currentImgIdx = 0;
     const lightbox = document.createElement('div');
     lightbox.className = 'lightbox-modal';
     lightbox.style.cssText = `
-      position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 2000;
       display: none; align-items: center; justify-content: center; cursor: zoom-out;
       backdrop-filter: blur(6px);
     `;
     lightbox.innerHTML = `
-      <img src="" alt="Enlarged screenshot" style="max-width: 90vw; max-height: 90vh; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); object-fit: contain;" />
+      <button type="button" class="lightbox-nav-btn lightbox-prev" aria-label="Previous image">&#8592;</button>
+      <img src="" alt="Enlarged screenshot" style="max-width: 88vw; max-height: 86vh; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); object-fit: contain; cursor: default;" />
+      <button type="button" class="lightbox-nav-btn lightbox-next" aria-label="Next image">&#8594;</button>
+      <div class="lightbox-counter"></div>
     `;
     document.body.appendChild(lightbox);
 
     const lightboxImg = lightbox.querySelector('img');
+    const prevBtn = lightbox.querySelector('.lightbox-prev');
+    const nextBtn = lightbox.querySelector('.lightbox-next');
+    const counterEl = lightbox.querySelector('.lightbox-counter');
 
-    images.forEach(img => {
+    const showImageAt = (idx) => {
+      currentImgIdx = (idx + images.length) % images.length;
+      lightboxImg.src = images[currentImgIdx].src;
+      counterEl.textContent = `${currentImgIdx + 1} / ${images.length}`;
+      prevBtn.style.display = images.length > 1 ? 'flex' : 'none';
+      nextBtn.style.display = images.length > 1 ? 'flex' : 'none';
+    };
+
+    images.forEach((img, idx) => {
       img.style.cursor = 'zoom-in';
       img.addEventListener('click', (e) => {
         e.stopPropagation();
-        lightboxImg.src = img.src;
+        showImageAt(idx);
         lightbox.style.display = 'flex';
         document.body.style.overflow = 'hidden';
       });
@@ -504,8 +563,16 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.style.overflow = '';
     };
 
+    lightboxImg.addEventListener('click', (e) => e.stopPropagation());
+    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showImageAt(currentImgIdx - 1); });
+    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showImageAt(currentImgIdx + 1); });
     lightbox.addEventListener('click', closeLightbox);
+
     document.addEventListener('keydown', (e) => {
+      if (lightbox.style.display === 'flex') {
+        if (e.key === 'ArrowLeft') showImageAt(currentImgIdx - 1);
+        else if (e.key === 'ArrowRight') showImageAt(currentImgIdx + 1);
+      }
       if (e.key === 'Escape') {
         closeLightbox();
         if (sidebar && sidebar.classList.contains('open')) {
@@ -516,5 +583,47 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // 7. Reading Progress Bar & Estimated Reading Time (Writeup Pages)
+  const writeupArticle = document.querySelector('.writeup-content');
+  if (writeupArticle) {
+    const progressBar = document.createElement('div');
+    progressBar.className = 'reading-progress-bar';
+    document.body.appendChild(progressBar);
+
+    const updateProgress = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      progressBar.style.width = `${pct.toFixed(1)}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // Compute estimated reading time (~200 wpm)
+    const authorPill = document.querySelector('.author-hero-pill span:last-child');
+    if (authorPill && !authorPill.textContent.includes('min read')) {
+      const words = (writeupArticle.innerText || '').trim().split(/\s+/).length;
+      const mins = Math.max(1, Math.ceil(words / 200));
+      authorPill.innerHTML += ` · <span>~${mins} min read</span>`;
+    }
+  }
+
+  // 8. Floating Back-to-Top Button
+  const topBtn = document.createElement('button');
+  topBtn.type = 'button';
+  topBtn.className = 'back-to-top-btn';
+  topBtn.setAttribute('aria-label', 'Back to top');
+  topBtn.setAttribute('title', 'Back to top');
+  topBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>';
+  document.body.appendChild(topBtn);
+
+  const toggleTopBtn = () => {
+    topBtn.classList.toggle('visible', window.scrollY > 400);
+  };
+  window.addEventListener('scroll', toggleTopBtn, { passive: true });
+  toggleTopBtn();
+  topBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
 });
