@@ -320,7 +320,7 @@
 <li><strong>Authentication &amp; Upload Mapping</strong>: Logged in as <code>wiener:peter</code> and captured both <code>POST /my-account/avatar</code> (uploading <code>shell2.php</code>) and <code>GET /files/avatars/shell2.php</code>.</li>
 <li><strong>Web Shell Payload Preparation</strong>: Crafted <code>shell2.php</code> containing <code>&lt;?php echo file_get_contents('/home/carlos/secret'); ?&gt;</code> to immediately output the target secret upon execution.</li>
 <li><strong>Parallel Race Execution</strong>: Grouped 1 <code>POST /my-account/avatar</code> request with 9 <code>GET /files/avatars/shell2.php</code> requests in Burp Repeater and executed them in parallel.</li>
-<li><strong>Secret Exfiltration</strong>: One <code>GET</code> request hit the millisecond window after file write and before server-side deletion, returning <code>zwfuhiaAhQQGiLqmpR4TZXk31opwXP9Y</code> and solving the lab.</li>
+<li><strong>Secret Exfiltration</strong>: One <code>GET</code> request hit the millisecond window after file write and before server-side deletion, exfiltrating <code>/home/carlos/secret</code> (<code>zwfuhiaAhQQGiLqmpR4TZXk31opwXP9Y</code>) and confirming RCE via the race window.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -334,7 +334,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-authenticating-amp-capturing-uploadfetch-requests">3.1 Authenticating &amp; Capturing Upload/Fetch Requests</h3>
-<p>After accessing the lab web server, we logged in with <code>wiener:peter</code> and navigated to the avatar upload form.</p>
+<p>Upon accessing the target web server, we logged in with <code>wiener:peter</code> and navigated to the avatar upload form.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261222005112.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261222005143.png" /></p>
 <p>We captured the <code>POST /my-account/avatar</code> upload request carrying <code>shell2.php</code>:</p>
@@ -366,7 +366,7 @@ Cookie: session=&lt;SESSION_TOKEN&gt;
 <h3 id="32-winning-the-race-window-in-burp-repeater">3.2 Winning the Race Window in Burp Repeater</h3>
 <p>In <strong>Burp Repeater</strong>, we created a parallel tab group containing <strong>1</strong> <code>POST /my-account/avatar</code> request and <strong>9</strong> <code>GET /files/avatars/shell2.php</code> requests, then sent the group in parallel.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261222015336.png" /></p>
-<p>One of the concurrent <code>GET</code> requests executed <code>shell2.php</code> before the server deleted it, returning the contents of <code>/home/carlos/secret</code>: <code>zwfuhiaAhQQGiLqmpR4TZXk31opwXP9Y</code>. Submitting the secret solved the lab.</p>
+<p>One of the concurrent <code>GET</code> requests executed <code>shell2.php</code> before the server deleted it, returning the contents of <code>/home/carlos/secret</code>: <code>zwfuhiaAhQQGiLqmpR4TZXk31opwXP9Y</code>. Exfiltrating the sensitive file confirmed remote code execution within the upload-validation race window.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261222015654.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

@@ -320,7 +320,7 @@
 <li><strong>Feature &amp; Promotion Discovery</strong>: Subscribed to the newsletter to obtain the <code>SIGNUP30</code> coupon (<code>30%</code> discount) and verified that it could only be applied once per cart (<code>Coupon already applied</code>).</li>
 <li><strong>Arbitrage Loop Identification</strong>: Discovered <code>$10.00</code> gift cards in the store; purchasing a <code>$10.00</code> gift card with <code>SIGNUP30</code> cost <code>$7.00</code> while redeeming the gift card code credited <code>$10.00</code> to the account balance—yielding a <code>$3.00</code> net profit per cycle.</li>
 <li><strong>Automation via Burp Macros &amp; Intruder</strong>: Configured a Burp Suite Session Handling Rule with a Macro chaining <em>Add Gift Card to Cart → Apply Coupon → Checkout → Redeem Gift Card</em>, then drove the loop rapidly using Burp Intruder.</li>
-<li><strong>Target Purchase</strong>: Accumulated sufficient store credit (<code>&gt;= $1,337.00</code>) and purchased the <em>Lightweight "l33t" Leather Jacket</em> to solve the lab.</li>
+<li><strong>Target Purchase</strong>: Accumulated sufficient store credit (<code>&gt;= $1,337.00</code>) and purchased the <em>Lightweight "l33t" Leather Jacket</em>, demonstrating full exploitation of the arbitrage flaw.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -334,7 +334,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-exploring-the-storefront-amp-obtaining-the-discount-coupon">3.1 Exploring the Storefront &amp; Obtaining the Discount Coupon</h3>
-<p>After accessing the lab application, we explored the storefront and found a newsletter signup form offering a promotional coupon.</p>
+<p>Upon accessing the target web application, we explored the storefront and found a newsletter signup form offering a promotional coupon.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219225127.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219225340.png" /></p>
 <p>Submitting an email address returned the 30% discount code <code>SIGNUP30</code>.</p>
@@ -369,7 +369,7 @@ csrf=&lt;CSRF_TOKEN&gt;&amp;coupon=SIGNUP30
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219234045.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219234145.png" /></p>
 <h3 id="34-completing-the-target-purchase">3.4 Completing the Target Purchase</h3>
-<p>Once sufficient credit was accumulated, we purchased the target jacket and solved the lab.</p>
+<p>Once sufficient credit was accumulated, we completed the purchase of the <code>$1,337.00</code> target jacket, confirming the financial impact.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219234936.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

@@ -320,7 +320,7 @@
 <li><strong>Reconnaissance &amp; Feature Mapping</strong>: Accessed the target web application and identified the <strong>Live Chat</strong> feature offering a <strong>View transcript</strong> download function.</li>
 <li><strong>Traffic Analysis</strong>: Observed that clicking <strong>View transcript</strong> triggered a download for a sequentially named file (<code>x.txt</code>, where <code>x</code> increments based on the number of downloads), suggesting the existence of earlier transcripts such as <code>1.txt</code>.</li>
 <li><strong>Request Interception &amp; Parameter Tampering</strong>: Intercepted the transcript download request in Burp Suite Proxy, forwarded the initial <code>POST</code> download action, and modified the subsequent file reference from <code>x.txt</code> to <code>1.txt</code>.</li>
-<li><strong>Sensitive Data Exposure</strong>: Successfully retrieved <code>1.txt</code>, exposing another user's private chat transcript (containing credentials) to complete the lab.</li>
+<li><strong>Sensitive Data Exposure</strong>: Successfully retrieved <code>1.txt</code>, exposing another user's private chat transcript and embedded credentials, confirming the IDOR finding.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -349,7 +349,7 @@ SELECT * FROM receipts WHERE id = $_GET['id'];
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-accessing-the-application-amp-identifying-the-target-feature">3.1 Accessing the Application &amp; Identifying the Target Feature</h3>
-<p>After launching the lab instance, we navigated to the main web application and reviewed the available user-facing functionality.</p>
+<p>Upon accessing the target environment, we navigated to the main web application and reviewed the available user-facing functionality.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218135115.png" /></p>
 <p>We identified a <strong>Live Chat</strong> feature on the application.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218135153.png" /></p>
@@ -368,7 +368,7 @@ SELECT * FROM receipts WHERE id = $_GET['id'];
 <h3 id="34-retrieving-another-users-transcript">3.4 Retrieving Another User's Transcript</h3>
 <p>Forwarding the modified request returned the contents of <code>1.txt</code>, revealing another user's live chat transcript without any ownership verification.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218140618.png" /></p>
-<p>Using the leaked credentials from the transcript resolved the lab objective.</p>
+<p>Authenticating with the leaked credentials from <code>1.txt</code> confirmed full account compromise.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218140659.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

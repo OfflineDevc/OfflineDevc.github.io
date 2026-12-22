@@ -320,7 +320,7 @@
 <li><strong>Rate-Limit Enumeration</strong>: Tested consecutive failed login attempts on <code>POST /login</code> and observed account lockout triggering after <strong>3</strong> failed attempts.</li>
 <li><strong>Parallel Race Testing</strong>: Sent 21 identical <code>POST /login</code> requests in parallel via Burp Repeater; confirmed that more than 3 requests were processed normally before the rate limit engaged.</li>
 <li><strong>Turbo Intruder Exploitation</strong>: Used <strong>Turbo Intruder</strong> (<code>Engine.BURP2</code>, <code>concurrentConnections=1</code>, single-packet <code>gate='1'</code>) with a common password wordlist, achieving 7–9 unthrottled attempts per race burst.</li>
-<li><strong>Account Takeover</strong>: Discovered <code>carlos</code>'s valid password (returning <code>302 Found</code>) and logged into <code>carlos</code>'s account to solve the lab.</li>
+<li><strong>Account Takeover</strong>: Discovered <code>carlos</code>'s valid password (returning <code>302 Found</code>) and authenticated to <code>carlos</code>'s account, confirming the rate-limit bypass.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -334,7 +334,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-baseline-rate-limit-discovery">3.1 Baseline Rate-Limit Discovery</h3>
-<p>After accessing the lab web server, we tested <code>POST /login</code> with invalid credentials and observed that the application enforces a rate limit / temporary lockout after every <strong>3</strong> consecutive failed login attempts.</p>
+<p>Upon accessing the target web server, we tested <code>POST /login</code> with invalid credentials and observed that the application enforces a rate limit / temporary lockout after every <strong>3</strong> consecutive failed login attempts.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220203906.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220204046.png" /></p>
 <h3 id="32-verifying-the-race-window-in-burp-repeater">3.2 Verifying the Race Window in Burp Repeater</h3>
@@ -367,7 +367,7 @@ def handleResponse(req, interesting):
 <p>After running bursts against the common password wordlist (resetting between lockouts as needed), one request returned HTTP <code>302 Found</code>, revealing <code>carlos</code>'s valid password.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220213144.png" /></p>
 <h3 id="34-authenticating-as-the-victim">3.4 Authenticating as the Victim</h3>
-<p>We logged in as <code>carlos</code> using the recovered password and solved the lab.</p>
+<p>Authenticating as <code>carlos</code> with the recovered password confirmed full account compromise.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220213404.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220213423.png" /></p>
 <hr />

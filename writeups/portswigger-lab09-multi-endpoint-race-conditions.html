@@ -320,7 +320,7 @@
 <li><strong>Reconnaissance &amp; Storefront Analysis</strong>: Authenticated to the store, redeemed the provided valid gift card (<code>LNLAeziqNS</code>), and mapped the cart addition (<code>POST /cart</code>) and checkout (<code>POST /cart/checkout</code>) requests.</li>
 <li><strong>Race Condition Hypothesis</strong>: Identified that <code>POST /cart/checkout</code> validates the current cart total against the user's balance before finalizing the order; if <code>POST /cart</code> adds the target <code>$1,337.00</code> jacket during the checkout race window, the order could include the jacket at the lower validated price.</li>
 <li><strong>Parallel Group Execution</strong>: Placed an affordable item (e.g., gift card / low-cost item) in the cart, grouped <code>POST /cart/checkout</code> together with multiple <code>POST /cart</code> (<code>productId=1&amp;redir=PRODUCT&amp;quantity=1</code>) requests in Burp Repeater, and sent them in parallel.</li>
-<li><strong>Exploitation Confirmed</strong>: One parallel execution hit the race window between balance check and order creation, purchasing the <em>Lightweight "l33t" Leather Jacket</em> and solving the lab.</li>
+<li><strong>Exploitation Confirmed</strong>: One parallel execution hit the race window between balance check and order creation, purchasing the <em>Lightweight "l33t" Leather Jacket</em> at the lower validated price and confirming the TOCTOU race condition.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -376,7 +376,7 @@ csrf=&lt;CSRF_TOKEN&gt;
 3. We configured <strong>Send group in parallel (single-packet attack)</strong> and executed the group.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220153917.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220154134.png" /></p>
-<p>The concurrent <code>POST /cart</code> request added the <code>$1,337.00</code> jacket after balance validation succeeded and before order confirmation finalized, solving the lab.</p>
+<p>The concurrent <code>POST /cart</code> request added the <code>$1,337.00</code> jacket after balance validation succeeded and before order confirmation finalized, confirming the multi-endpoint race condition.</p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
 <ul>

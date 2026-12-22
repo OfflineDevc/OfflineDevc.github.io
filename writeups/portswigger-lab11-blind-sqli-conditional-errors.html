@@ -320,7 +320,7 @@
 <li><strong>Injection Vector Discovery</strong>: Tested the search bar (no effect), then injected a single quote (<code>'</code>) into the <code>TrackingId</code> cookie, triggering an HTTP <code>500</code> error. Confirmed an <strong>Oracle SQL</strong> backend using <code>FROM dual</code>.</li>
 <li><strong>Password Length Enumeration</strong>: Used a conditional division-by-zero payload (<code>CASE WHEN (length(password)&gt;=...) THEN TO_CHAR(1/0) ELSE '' END</code>) in Burp Intruder to determine that <code>administrator</code>'s password is <strong>20</strong> characters long.</li>
 <li><strong>Character-by-Character Extraction</strong>: Configured a <strong>Cluster Bomb</strong> attack in Burp Intruder (<code>SUBSTR(password, §pos§, 1)='§char§'</code>), splitting character sets into batches of 5 to avoid Community Edition throttling, and recorded positions returning HTTP <code>500</code>.</li>
-<li><strong>Administrative Account Takeover</strong>: Reconstructed the 20-character password (<code>z9vr9v8y5o6oj3i5aojy</code>) and authenticated as <code>administrator</code> to solve the lab.</li>
+<li><strong>Administrative Account Takeover</strong>: Reconstructed the 20-character password (<code>z9vr9v8y5o6oj3i5aojy</code>) and authenticated as <code>administrator</code>, confirming full database extraction and administrative takeover.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -337,7 +337,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-identifying-the-injection-point-amp-database-engine">3.1 Identifying the Injection Point &amp; Database Engine</h3>
-<p>After accessing the lab web server, we first tested the search parameter for SQL injection, which showed no exploitable behavior.</p>
+<p>Upon accessing the target web server, we first tested the search parameter for SQL injection, which showed no exploitable behavior.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220215527.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220215657.png" /></p>
 <p>We then appended a single quote (<code>'</code>) to the <code>TrackingId</code> cookie, which triggered an HTTP <code>500</code> error, indicating SQL injection.</p>
@@ -367,7 +367,7 @@ csrf=&lt;CSRF_TOKEN&gt;&amp;username=administrator&amp;password=password
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220225903.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220231258.png" /><img alt="screenshot" src="../images/Pasted%20image%2020261220231307.png" /><img alt="screenshot" src="../images/Pasted%20image%2020261220231321.png" /><img alt="screenshot" src="../images/Pasted%20image%2020261220231332.png" /><img alt="screenshot" src="../images/Pasted%20image%2020261220231342.png" /></p>
 <h3 id="34-reconstructing-credentials-amp-authenticating-as-administrator">3.4 Reconstructing Credentials &amp; Authenticating as Administrator</h3>
-<p>Filtering the Intruder results for HTTP <code>500</code> and mapping each position <code>1</code>–<code>20</code> yielded the administrator password: <code>z9vr9v8y5o6oj3i5aojy</code>. Logging in as <code>administrator</code> solved the lab.</p>
+<p>Filtering the Intruder results for HTTP <code>500</code> and mapping each position <code>1</code>–<code>20</code> yielded the administrator password: <code>z9vr9v8y5o6oj3i5aojy</code>. Authenticating as <code>administrator</code> confirmed full administrative compromise.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220231436.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

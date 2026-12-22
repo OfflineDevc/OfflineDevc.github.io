@@ -366,7 +366,7 @@ Content-Type: application/json; charset=utf-8
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220022015.png" /></p>
 <p>Inspecting <code>forgotPassword.js</code> in the browser's Developer Tools revealed the internal field name <code>reset_token</code> and the reset endpoint <code>/forgot-password?reset_token=</code>.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220022401.png" /></p>
-<h3 id="34-extracting-the-admin-reset-token-amp-completing-the-lab">3.4 Extracting the Admin Reset Token &amp; Completing the Lab</h3>
+<h3 id="34-extracting-the-admin-reset-token-amp-confirming-impact">3.4 Extracting the Admin Reset Token &amp; Confirming Impact</h3>
 <p>Submitting <code>username=administrator%26field=reset_token</code> leaked the administrator's password reset token:</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220022529.png" /></p>
 <pre><code class="language-http">HTTP/2 200 OK
@@ -374,7 +374,7 @@ Content-Type: application/json; charset=utf-8
 
 {&quot;result&quot;:&quot;ueexbhua2fgitebcgbj3pv2ynjj3e1ah&quot;,&quot;type&quot;:&quot;reset_token&quot;}
 </code></pre>
-<p>We navigated to <code>/forgot-password?reset_token=ueexbhua2fgitebcgbj3pv2ynjj3e1ah</code>, set a new password, logged in as <code>administrator</code>, and deleted <code>carlos</code> from the Admin Panel to solve the lab.</p>
+<p>We navigated to <code>/forgot-password?reset_token=ueexbhua2fgitebcgbj3pv2ynjj3e1ah</code>, set a new password, logged in as <code>administrator</code>, and deleted <code>carlos</code> from the Admin Panel, confirming full administrative compromise.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220022817.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220023010.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220023036.png" /></p>
@@ -451,7 +451,7 @@ Content-Type: application/json; charset=utf-8
     <li style="padding-left: 12px; font-size: 12.5px;"><a href="#31-mapping-post-forgot-password-amp-baseline-behavior" class="toc-link">3.1 Mapping POST /forgot-password &amp; Baseline Behavior</a></li>
     <li style="padding-left: 12px; font-size: 12.5px;"><a href="#32-confirming-query-string-parameter-pollution" class="toc-link">3.2 Confirming Query String Parameter Pollution</a></li>
     <li style="padding-left: 12px; font-size: 12.5px;"><a href="#33-discovering-the-field-parameter-amp-reset-token" class="toc-link">3.3 Discovering the field Parameter &amp; reset_token</a></li>
-    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#34-extracting-the-admin-reset-token-amp-completing-the-lab" class="toc-link">3.4 Extracting the Admin Reset Token &amp; Completing the Lab</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#34-extracting-the-admin-reset-token-amp-confirming-impact" class="toc-link">3.4 Extracting the Admin Reset Token &amp; Confirming Impact</a></li>
     <li><a href="#4-business-impact-amp-risk-assessment" class="toc-link">4. Business Impact &amp; Risk Assessment</a></li>
     <li><a href="#5-remediation-amp-security-controls" class="toc-link">5. Remediation &amp; Security Controls</a></li>
     <li><a href="#6-tools-used" class="toc-link">6. Tools Used</a></li>

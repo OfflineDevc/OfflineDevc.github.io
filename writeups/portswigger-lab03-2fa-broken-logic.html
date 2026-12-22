@@ -335,7 +335,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-baseline-reconnaissance-amp-email-client-inspection">3.1 Baseline Reconnaissance &amp; Email Client Inspection</h3>
-<p>After accessing the lab application, we inspected the linked email client at <code>/email</code> to observe how 2FA verification codes are delivered.</p>
+<p>Upon accessing the target web application, we inspected the linked email client at <code>/email</code> to observe how 2FA verification codes are delivered.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218163336.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218163404.png" /></p>
 <p>We then logged in using our provided credentials (<code>wiener:peter</code>) to observe the normal 2FA prompt and email delivery.</p>
@@ -387,7 +387,7 @@ X-Frame-Options: SAMEORIGIN
 Content-Length: 0
 </code></pre>
 <h3 id="34-account-takeover-verification">3.4 Account Takeover Verification</h3>
-<p>Replacing our browser's <code>session</code> cookie with the newly issued session token and navigating to <code>/my-account?id=carlos</code> granted full authenticated access to the victim's account, completing the lab.</p>
+<p>Replacing our browser's <code>session</code> cookie with the newly issued session token and navigating to <code>/my-account?id=carlos</code> granted full authenticated access to the victim's account, confirming complete 2FA bypass.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218221434.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

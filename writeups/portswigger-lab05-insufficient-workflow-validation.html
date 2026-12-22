@@ -320,7 +320,7 @@
 <li><strong>Reconnaissance &amp; Baseline Purchase</strong>: Authenticated to the store (<code>$100.00</code> balance) and purchased the cheapest item (<em>Eye Projectors</em>) while intercepting the checkout flow (<code>POST /cart/checkout</code> followed by <code>GET /cart/order-confirmation?order-confirmed=true</code>).</li>
 <li><strong>Target Attempt &amp; Error Observation</strong>: Added the target item (<em>Lightweight "l33t" Leather Jacket</em>, <code>$1,337.00</code>) to the cart and attempted checkout, resulting in <code>GET /cart?err=INSUFFICIENT_FUNDS</code>.</li>
 <li><strong>Workflow Bypass Testing</strong>: Tested removing the <code>err</code> parameter from <code>POST /cart/checkout</code> (failed), then replayed the captured <code>GET /cart/order-confirmation?order-confirmed=true</code> request directly via Burp Repeater.</li>
-<li><strong>Order Completion Without Payment</strong>: The server failed to verify whether the cart/order had passed payment validation, completing the <code>$1,337.00</code> order and solving the lab.</li>
+<li><strong>Order Completion Without Payment</strong>: The server failed to verify whether the cart/order had passed payment validation, completing the <code>$1,337.00</code> order without payment and confirming the workflow bypass.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -334,7 +334,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-mapping-a-legitimate-purchase-flow">3.1 Mapping a Legitimate Purchase Flow</h3>
-<p>After accessing the lab application and logging in, our objective was to purchase the <strong>Lightweight "l33t" Leather Jacket</strong> priced at <code>$1,337.00</code> using a starting balance of <code>$100.00</code>.</p>
+<p>Upon accessing the target web application and authenticating, our objective was to purchase the <strong>Lightweight "l33t" Leather Jacket</strong> priced at <code>$1,337.00</code> using a starting balance of <code>$100.00</code>.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219223051.png" /></p>
 <p>We first logged in to inspect our account balance and shopping cart.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219223108.png" /></p>
@@ -378,7 +378,7 @@ Cookie: session=&lt;SESSION_TOKEN&gt;
 <h3 id="33-bypassing-payment-via-direct-order-confirmation">3.3 Bypassing Payment via Direct Order Confirmation</h3>
 <p>We then replayed the captured <code>GET /cart/order-confirmation?order-confirmed=true</code> request in Burp Repeater while the <code>$1,337.00</code> jacket was in our cart.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219224836.png" /></p>
-<p>Refreshing the browser showed an empty cart and confirmed the order had been placed without payment, solving the lab.</p>
+<p>Refreshing the browser showed an empty cart and confirmed the order had been placed without payment, validating the business logic vulnerability.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261219224941.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

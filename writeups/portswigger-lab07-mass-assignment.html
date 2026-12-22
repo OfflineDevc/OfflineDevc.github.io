@@ -320,7 +320,7 @@
 <li><strong>Initial Parameter Probing</strong>: Authenticated as <code>wiener</code> and tested common mass assignment fields (<code>admin</code>, <code>balance</code>, <code>role</code>, <code>credit</code>, <code>store_credit</code>) on <code>POST /my-account/change-email</code>; all were ignored.</li>
 <li><strong>API Response Inspection</strong>: Observed <code>GET /api/checkout</code> returning the JSON object <code>{"chosen_discount":{"percentage":0}, ...}</code>, revealing an unexposed <code>chosen_discount</code> property.</li>
 <li><strong>Mass Assignment Exploitation</strong>: Added <code>"chosen_discount":{"percentage":100}</code> to the <code>POST /api/checkout</code> JSON payload for <code>product_id: "1"</code> (<em>Lightweight "l33t" Leather Jacket</em>).</li>
-<li><strong>Zero-Cost Purchase</strong>: The backend applied a 100% discount to the order, completing the purchase and solving the lab.</li>
+<li><strong>Zero-Cost Purchase</strong>: The backend applied a 100% discount to the order, completing the purchase at zero cost and confirming the mass assignment vulnerability.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -370,7 +370,7 @@ Content-Type: text/plain;charset=UTF-8
 &quot;chosen_discount&quot;:{&quot;percentage&quot;:100},
 &quot;chosen_products&quot;:[{&quot;product_id&quot;:&quot;1&quot;,&quot;quantity&quot;:1}]}
 </code></pre>
-<p>The server accepted the client-supplied discount percentage, processed the order at <code>$0.00</code>, and solved the lab.</p>
+<p>The server accepted the client-supplied discount percentage, and processed the order at <code>$0.00</code>, confirming the mass assignment impact.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261220001419.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

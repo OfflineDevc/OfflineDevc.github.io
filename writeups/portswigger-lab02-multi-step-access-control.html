@@ -320,7 +320,7 @@
 <li><strong>Workflow Reconnaissance</strong>: Authenticated as both the administrator and a low-privileged user (<code>wiener</code>) to compare session tokens and map the administrative role-upgrade workflow under <code>/admin</code>.</li>
 <li><strong>Step 1 Authorization Check</strong>: Captured the initial role-upgrade request (<code>POST /admin-roles</code> with <code>username=carlos&amp;action=upgrade</code>) and replayed it with <code>wiener</code>'s session cookie; the server correctly rejected the request as unauthorized.</li>
 <li><strong>Step 2 Bypass Discovery</strong>: Captured the confirmation request (<code>POST /admin-roles</code> with <code>action=upgrade&amp;confirmed=true&amp;username=carlos</code>) and replayed it using <code>wiener</code>'s low-privileged session token with <code>username=wiener</code>.</li>
-<li><strong>Vertical Privilege Escalation</strong>: The server omitted access control validation on the confirmation step and promoted <code>wiener</code> to administrator, solving the lab.</li>
+<li><strong>Vertical Privilege Escalation</strong>: The server omitted access control validation on the confirmation step and promoted <code>wiener</code> to administrator, confirming vertical privilege escalation.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -336,7 +336,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-application-reconnaissance-amp-baseline-comparison">3.1 Application Reconnaissance &amp; Baseline Comparison</h3>
-<p>After accessing the lab instance, we explored the application and authenticated via the <strong>My Account</strong> page to establish baseline sessions for both an administrative user and a standard user (<code>wiener</code>).</p>
+<p>Upon accessing the target environment, we explored the application and authenticated via the <strong>My Account</strong> page to establish baseline sessions for both an administrative user and a standard user (<code>wiener</code>).</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218155555.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218155637.png" /></p>
 <p>Logging in as the administrator revealed the <code>/admin</code> panel.</p>
@@ -393,7 +393,7 @@ Referer: https://&lt;lab-instance&gt;.web-security-academy.net/admin-roles
 action=upgrade&amp;confirmed=true&amp;username=wiener
 </code></pre>
 <h3 id="34-verification-of-privilege-escalation">3.4 Verification of Privilege Escalation</h3>
-<p>The server processed the confirmation request without verifying administrative privileges. Refreshing the browser confirmed that <code>wiener</code> now possessed full administrative access, completing the lab.</p>
+<p>The server processed the confirmation request without verifying administrative privileges. Refreshing the browser confirmed that <code>wiener</code> now possessed full administrative access, validating the privilege escalation impact.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261218162305.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

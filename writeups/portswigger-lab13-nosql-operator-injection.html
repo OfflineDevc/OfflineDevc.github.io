@@ -320,7 +320,7 @@
 <li><strong>Initial Operator Testing (<code>$regex</code>)</strong>: Tested <code>$regex</code> operator injection on <code>POST /login</code> for <code>carlos</code> and extracted <code>gdkekl25h5ybnrpb1jfp</code>, but account lockout prevented direct login.</li>
 <li><strong>JavaScript <code>$where</code> Injection Verification</strong>: Confirmed that <code>POST /login</code> evaluated <code>$where</code> JavaScript expressions by comparing <code>"$where":"0"</code> (<code>Invalid username or password</code>) versus <code>"$where":"1"</code> (<code>Account locked</code>).</li>
 <li><strong>Unknown Field Enumeration</strong>: Used Burp Intruder (Cluster Bomb) with <code>Object.keys(this)[i].match('^.{pos}char.*')</code> to enumerate document field names: <code>username</code>, <code>password</code>, <code>email</code>, and <code>newPwdTkn</code> (adding uppercase letters for indices 3 and 6).</li>
-<li><strong>Reset Token Extraction &amp; Account Takeover</strong>: Extracted <code>this.newPwdTkn</code> (<code>c1da55bcc4f4babe</code>), appended <code>?newPwdTkn=c1da55bcc4f4babe</code> to the forgot-password URL, reset <code>carlos</code>'s password, and logged in to solve the lab.</li>
+<li><strong>Reset Token Extraction &amp; Account Takeover</strong>: Extracted <code>this.newPwdTkn</code> (<code>c1da55bcc4f4babe</code>), appended <code>?newPwdTkn=c1da55bcc4f4babe</code> to the forgot-password URL, reset <code>carlos</code>'s password, and authenticated to confirm full account takeover.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
@@ -334,7 +334,7 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-initial-reconnaissance-amp-regex-testing">3.1 Initial Reconnaissance &amp; <code>$regex</code> Testing</h3>
-<p>After accessing the lab server, we inspected <code>POST /login</code>, which accepts a JSON payload.</p>
+<p>Upon accessing the target server, we inspected <code>POST /login</code>, which accepts a JSON payload.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261221224836.png" /></p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261221225354.png" /></p>
 <p>We initially tested <code>$regex</code> injection on <code>password</code> and observed a differential response (<code>Account locked</code> vs. <code>Invalid username or password</code>), extracting <code>gdkekl25h5ybnrpb1jfp</code>; however, <code>carlos</code>'s account was locked, preventing login via password.</p>
@@ -385,7 +385,7 @@ Content-Type: application/json;charset=UTF-8
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261221234820.png" /></p>
 <p>Navigating to <code>/forgot-password?newPwdTkn=c1da55bcc4f4babe</code> opened the password reset form for <code>carlos</code>.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261221235350.png" /></p>
-<p>Updating <code>carlos</code>'s password and logging in solved the lab.</p>
+<p>Updating <code>carlos</code>'s password and authenticating confirmed full account takeover.</p>
 <p><img alt="screenshot" src="../images/Pasted%20image%2020261221235444.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
