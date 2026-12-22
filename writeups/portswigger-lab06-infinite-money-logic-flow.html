@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lab 06: Infinite Money Logic Flaw — PortSwigger Writeup | Kun Poonkasetvatana</title>
+  <!-- Immediate Theme Application (Prevents FOUT) -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme) {
+          document.documentElement.setAttribute('data-theme', theme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css?v=5.3"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="writeup-page">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-badge">&gt;</span> Kun Poonkasetvatana
+        <span class="logo-handle">(@OfflineDevc)</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html" class="nav-link-item">Home</a>
+        <a href="../index.html#writeups" class="nav-link-item">THM</a>
+        <a href="../index.html#portswigger" class="nav-link-item active">PortSwigger</a>
+        <a href="../index.html#about" class="nav-link-item">About</a>
+
+        <!-- Theme Toggle Button -->
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="nav-social-pills">
+          <a href="https://tryhackme.com/p/Distowel" target="_blank" rel="noopener" class="pill-social" title="TryHackMe Profile">THM</a>
+          <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank" rel="noopener" class="pill-social" title="HackTheBox Profile">HTB</a>
+          <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank" rel="noopener" class="pill-social" title="LinkedIn Profile">IN</a>
+          <a href="https://github.com/OfflineDevc" target="_blank" rel="noopener" class="pill-social" title="GitHub Profile">GH</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- WRITEUP HERO HEADER -->
+  <header class="writeup-hero">
+    <div class="writeup-hero-inner">
+      <div class="hero-top-meta">
+        <a href="../index.html#portswigger" class="back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          All PortSwigger Labs
+        </a>
+        <div class="author-hero-pill">
+          <span class="author-live-dot"></span>
+          <span>Author: <strong>Kun Poonkasetvatana</strong> (@OfflineDevc) · Published: 19 Dec 2026</span>
+        </div>
+      </div>
+
+      <div class="hero-main-row">
+        <div class="hero-title-group">
+          <span class="room-platform-badge">PORTSWIGGER WEB SECURITY ACADEMY</span>
+          <h1 class="writeup-title">Lab 06: Infinite Money Logic Flaw</h1>
+          <p class="writeup-room-desc">Chaining the reusable 30% SIGNUP30 coupon with $10 gift card purchases and full-value redemptions via Burp Macros & Intruder for unlimited credit.</p>
+        </div>
+
+        <div class="writeup-badges">
+          <span class="badge diff-hard">Critical</span>
+          <span class="badge badge-os">Business Logic & API</span>
+          <span class="badge badge-platform">PortSwigger</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SIDEBAR TOGGLE BAR -->
+  <div class="mobile-sidebar-bar">
+    <button class="mobile-sidebar-toggle" id="sidebarToggle" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <span>Browse PortSwigger Labs</span>
+    </button>
+    <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">Lab 06 (Business Logic & API)</span>
+  </div>
+
+  <!-- BACKDROP OVERLAY FOR MOBILE SIDEBAR -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN THREE-COLUMN LAYOUT -->
+  <div class="writeup-layout">
+    <aside class="writeup-sidebar" id="sidebar">
+  <div class="sidebar-author-box">
+    <div class="sidebar-author-name">Kun Poonkasetvatana</div>
+    <div class="sidebar-author-meta">
+      <span class="author-badge-tag">@OfflineDevc</span>
+      <span class="author-badge-thm">PortSwigger Labs</span>
+    </div>
+  </div>
+  <div class="sidebar-header">
+    <span>PORTSWIGGER LABS</span>
+    <span>16 LABS</span>
+  </div>
+  <nav class="sidebar-menu">
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-hard"></span><span>ACCESS CONTROL & AUTH</span></div>
+        <span class="badge diff-hard">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab01-idor.html" class="sidebar-link" title="Lab 01: Insecure Direct Object References (IDOR)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insecure Direct Object References (IDOR)</span>
+            <span class="sidebar-os-badge">Lab 01</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab02-multi-step-access-control.html" class="sidebar-link" title="Lab 02: Multi-Step Process with No Access Control">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Step Process with No Access Control</span>
+            <span class="sidebar-os-badge">Lab 02</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab03-2fa-broken-logic.html" class="sidebar-link" title="Lab 03: 2FA Broken Logic">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">2FA Broken Logic</span>
+            <span class="sidebar-os-badge">Lab 03</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab04-password-reset-poisoning.html" class="sidebar-link" title="Lab 04: Password Reset Poisoning via Middleware">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Password Reset Poisoning via Middleware</span>
+            <span class="sidebar-os-badge">Lab 04</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-medium"></span><span>BUSINESS LOGIC & API</span></div>
+        <span class="badge diff-medium">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab05-insufficient-workflow-validation.html" class="sidebar-link" title="Lab 05: Insufficient Workflow Validation">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insufficient Workflow Validation</span>
+            <span class="sidebar-os-badge">Lab 05</span>
+          </a>
+        </li>
+        <li class="sidebar-item active">
+          <a href="portswigger-lab06-infinite-money-logic-flow.html" class="sidebar-link" title="Lab 06: Infinite Money Logic Flaw">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Infinite Money Logic Flaw</span>
+            <span class="sidebar-os-badge">Lab 06</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab07-mass-assignment.html" class="sidebar-link" title="Lab 07: Exploiting a Mass Assignment Vulnerability">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Exploiting a Mass Assignment Vulnerability</span>
+            <span class="sidebar-os-badge">Lab 07</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab08-sspp-query-string.html" class="sidebar-link" title="Lab 08: Server-Side Parameter Pollution in Query String">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Server-Side Parameter Pollution in Query String</span>
+            <span class="sidebar-os-badge">Lab 08</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-medium"></span><span>RACE CONDITIONS</span></div>
+        <span class="badge diff-medium">2 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab09-multi-endpoint-race-conditions.html" class="sidebar-link" title="Lab 09: Multi-Endpoint Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Endpoint Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 09</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab10-rate-limit-race-conditions.html" class="sidebar-link" title="Lab 10: Bypassing Rate Limits via Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Bypassing Rate Limits via Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 10</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-hard"></span><span>INJECTION</span></div>
+        <span class="badge diff-hard">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab11-blind-sqli-conditional-errors.html" class="sidebar-link" title="Lab 11: Blind SQL Injection with Conditional Errors">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with Conditional Errors</span>
+            <span class="sidebar-os-badge">Lab 11</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab12-blind-sqli-oob.html" class="sidebar-link" title="Lab 12: Blind SQL Injection with OOB Exfiltration">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with OOB Exfiltration</span>
+            <span class="sidebar-os-badge">Lab 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab13-nosql-operator-injection.html" class="sidebar-link" title="Lab 13: NoSQL Operator Injection (Unknown Fields)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">NoSQL Operator Injection (Unknown Fields)</span>
+            <span class="sidebar-os-badge">Lab 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab14-blind-os-command-injection-oob.html" class="sidebar-link" title="Lab 14: Blind OS Command Injection (OOB Exfiltration)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind OS Command Injection (OOB Exfiltration)</span>
+            <span class="sidebar-os-badge">Lab 14</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-easy"></span><span>FILE UPLOAD & RCE</span></div>
+        <span class="badge diff-easy">2 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab15-polyglot-webshell-upload.html" class="sidebar-link" title="Lab 15: RCE via Polyglot Web Shell Upload">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">RCE via Polyglot Web Shell Upload</span>
+            <span class="sidebar-os-badge">Lab 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab16-webshell-race-condition.html" class="sidebar-link" title="Lab 16: Web Shell Upload via Race Condition">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Web Shell Upload via Race Condition</span>
+            <span class="sidebar-os-badge">Lab 16</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-light);">
+    <a href="../index.html#portswigger" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back to Portfolio Grid</span>
+    </a>
+  </div>
+</aside>
+
+    <main class="writeup-main">
+      <article class="writeup-content">
+<h2 id="1-executive-summary-amp-lab-overview">1. Executive Summary &amp; Lab Overview</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Lab Title</strong></td>
+<td style="text-align: left;">Infinite Money Logic Flaw</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Platform</strong></td>
+<td style="text-align: left;">PortSwigger Web Security Academy</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vulnerability Category</strong></td>
+<td style="text-align: left;">Business Logic Vulnerabilities</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Severity</strong></td>
+<td style="text-align: left;">Critical</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Target Feature</strong></td>
+<td style="text-align: left;">Newsletter Coupon (<code>SIGNUP30</code>) + <code>$10.00</code> Gift Card Purchase &amp; Redemption</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Root Cause</strong></td>
+<td style="text-align: left;">Discount coupon applies to cash-equivalent gift cards, which redeem for full face value (<code>$10.00</code> for <code>$7.00</code> spent)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Primary Tools</strong></td>
+<td style="text-align: left;">Burp Suite (Proxy Intercept, Repeater, Session Handling Macros, Intruder)</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218132329.png" /></p>
+<h3 id="attack-chain-summary">Attack Chain Summary</h3>
+<ol>
+<li><strong>Feature &amp; Promotion Discovery</strong>: Subscribed to the newsletter to obtain the <code>SIGNUP30</code> coupon (<code>30%</code> discount) and verified that it could only be applied once per cart (<code>Coupon already applied</code>).</li>
+<li><strong>Arbitrage Loop Identification</strong>: Discovered <code>$10.00</code> gift cards in the store; purchasing a <code>$10.00</code> gift card with <code>SIGNUP30</code> cost <code>$7.00</code> while redeeming the gift card code credited <code>$10.00</code> to the account balance—yielding a <code>$3.00</code> net profit per cycle.</li>
+<li><strong>Automation via Burp Macros &amp; Intruder</strong>: Configured a Burp Suite Session Handling Rule with a Macro chaining <em>Add Gift Card to Cart → Apply Coupon → Checkout → Redeem Gift Card</em>, then drove the loop rapidly using Burp Intruder.</li>
+<li><strong>Target Purchase</strong>: Accumulated sufficient store credit (<code>&gt;= $1,337.00</code>) and purchased the <em>Lightweight "l33t" Leather Jacket</em> to solve the lab.</li>
+</ol>
+<hr />
+<h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
+<p>An <strong>infinite money logic flaw</strong> arises from unintended interactions between legitimate business features—such as promotional discounts, gift cards, store credit, or refund policies—that create <strong>value asymmetry</strong> where cost is lower than redeemed value ($Y &gt; X$).</p>
+<h3 id="technical-mechanism">Technical Mechanism</h3>
+<ul>
+<li><strong>Discount Misapplication</strong>: Applying percentage discounts to cash-equivalent items (gift cards, vouchers, store credit).</li>
+<li><strong>Missing Abuse Controls</strong>: Failing to restrict promotional codes to one use per user/account or exclude gift card SKUs from discounts.</li>
+<li><strong>Automated Exploitation</strong>: Attackers chain <code>Buy -&gt; Apply Promo -&gt; Checkout -&gt; Redeem</code> into a Burp Macro or Python script to generate arbitrary store credit.</li>
+</ul>
+<hr />
+<h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
+<h3 id="31-exploring-the-storefront-amp-obtaining-the-discount-coupon">3.1 Exploring the Storefront &amp; Obtaining the Discount Coupon</h3>
+<p>After accessing the lab application, we explored the storefront and found a newsletter signup form offering a promotional coupon.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225127.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225340.png" /></p>
+<p>Submitting an email address returned the 30% discount code <code>SIGNUP30</code>.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225307.png" /></p>
+<p>We intercepted <code>POST /cart/coupon</code> in Burp Suite and tested applying <code>SIGNUP30</code> multiple times to the same cart, which was blocked with <code>"Coupon already applied"</code>.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219225556.png" /></p>
+<pre><code class="language-http">POST /cart/coupon HTTP/2
+Host: &lt;lab-instance&gt;.web-security-academy.net
+Cookie: session=&lt;SESSION_TOKEN&gt;
+Content-Type: application/x-www-form-urlencoded
+
+csrf=&lt;CSRF_TOKEN&gt;&amp;coupon=SIGNUP30
+</code></pre>
+<h3 id="32-discovering-the-gift-card-arbitrage-loop">3.2 Discovering the Gift Card Arbitrage Loop</h3>
+<p>Reviewing normal purchases confirmed items could not be refunded for profit.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230310.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230336.png" /></p>
+<p>However, the store sold <code>$10.00</code> gift cards. Purchasing and redeeming a gift card credited <code>$10.00</code> back to our account balance, and each gift card code could only be redeemed once (<code>Invalid Giftcard</code> on reuse).</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230500.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230523.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230614.png" /></p>
+<p>Crucially, <code>SIGNUP30</code> could be applied to gift card purchases—reducing the cost of a <code>$10.00</code> gift card to <code>$7.00</code> while still redeeming for the full <code>$10.00</code> (<code>+$3.00</code> profit per card), and <code>SIGNUP30</code> could be reused on every new order.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219230838.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219231008.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219231055.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219231224.png" /></p>
+<h3 id="33-automating-the-loop-with-burp-macros-amp-intruder">3.3 Automating the Loop with Burp Macros &amp; Intruder</h3>
+<p>To scale this arbitrage loop (<code>Add Gift Card -&gt; Apply SIGNUP30 -&gt; Checkout -&gt; Extract &amp; Redeem Gift Card</code>), we configured a <strong>Burp Suite Macro</strong> and <strong>Session Handling Rule</strong>.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219233006.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219232852.png" /></p>
+<p>We then launched <strong>Burp Intruder</strong> (running multiple parallel windows to maximize throughput) to repeatedly execute the macro until our store credit exceeded <code>$1,337.00</code>.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219234045.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219234145.png" /></p>
+<h3 id="34-completing-the-target-purchase">3.4 Completing the Target Purchase</h3>
+<p>Once sufficient credit was accumulated, we purchased the target jacket and solved the lab.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261219234936.png" /></p>
+<hr />
+<h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
+<ul>
+<li><strong>Direct Financial Drain</strong>: Attackers can generate unlimited store credit to obtain physical or digital goods for free.</li>
+<li><strong>Marketing Budget Exhaustion</strong>: Promotional campaigns intended for customer acquisition can cause severe financial losses within hours.</li>
+<li><strong>Accounting &amp; Fraud Evasion</strong>: Every transaction appears individually valid, complicating fraud detection and accounting rollbacks.</li>
+<li><strong>Marketplace Partner Exposure</strong>: On multi-vendor platforms, attackers can deplete partner inventory while the platform remains liable for merchant payouts.</li>
+</ul>
+<hr />
+<h2 id="5-remediation-amp-security-controls">5. Remediation &amp; Security Controls</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vulnerability</th>
+<th style="text-align: left;">Impact</th>
+<th style="text-align: left;">Recommended Remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Promotional Discount Applicable to Gift Cards</strong></td>
+<td style="text-align: left;">Users purchase <code>$10</code> stored value for <code>$7</code> and redeem for <code>$10</code>, generating infinite credit.</td>
+<td style="text-align: left;">Exclude cash-equivalent items (gift cards, vouchers, store credit) from all promotional discount calculations.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Unlimited Coupon Reuse (<code>SIGNUP30</code>)</strong></td>
+<td style="text-align: left;">Single-use signup coupon can be reused across unlimited orders.</td>
+<td style="text-align: left;">Enforce strict server-side per-account / per-user redemption limits on promotional codes and implement anomaly detection for rapid purchase-redeem loops.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-tools-used">6. Tools Used</h2>
+<ul>
+<li><strong>Burp Suite (Proxy, Repeater, Macros &amp; Session Handling)</strong>: Capturing the gift card purchase/redemption sequence and automating CSRF/code extraction across requests.</li>
+<li><strong>Burp Suite (Intruder)</strong>: Driving repeated macro execution to accumulate store credit.</li>
+</ul>
+      </article>
+
+      <!-- PREV / NEXT NAVIGATION -->
+      
+    <nav class="writeup-pagination">
+      <a href="portswigger-lab05-insufficient-workflow-validation.html" class="pagination-card">
+        <span class="pagination-sub">← PREVIOUS LAB</span>
+        <span class="pagination-title">Lab 05: Insufficient Workflow Validation</span>
+        <div class="pagination-badges-row">
+          <span class="pagination-badge">Critical</span>
+          <span class="pagination-badge">Business Logic & API</span>
+        </div>
+      </a>
+      <a href="portswigger-lab07-mass-assignment.html" class="pagination-card" style="text-align: right;">
+        <span class="pagination-sub">NEXT LAB →</span>
+        <span class="pagination-title">Lab 07: Exploiting a Mass Assignment Vulnerability</span>
+        <div class="pagination-badges-row" style="justify-content: flex-end;">
+          <span class="pagination-badge">Critical</span>
+          <span class="pagination-badge">Business Logic & API</span>
+        </div>
+      </a>
+    </nav>
+    
+    </main>
+
+    <aside class="toc-sidebar">
+  <div class="toc-title">ON THIS PAGE</div>
+  <ul class="toc-menu">
+    <li><a href="#1-executive-summary-amp-lab-overview" class="toc-link">1. Executive Summary &amp; Lab Overview</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#attack-chain-summary" class="toc-link">Attack Chain Summary</a></li>
+    <li><a href="#2-vulnerability-background" class="toc-link">2. Vulnerability Background</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#technical-mechanism" class="toc-link">Technical Mechanism</a></li>
+    <li><a href="#3-exploitation-walkthrough" class="toc-link">3. Exploitation Walkthrough</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#31-exploring-the-storefront-amp-obtaining-the-discount-coupon" class="toc-link">3.1 Exploring the Storefront &amp; Obtaining the Discount Coupon</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#32-discovering-the-gift-card-arbitrage-loop" class="toc-link">3.2 Discovering the Gift Card Arbitrage Loop</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#33-automating-the-loop-with-burp-macros-amp-intruder" class="toc-link">3.3 Automating the Loop with Burp Macros &amp; Intruder</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#34-completing-the-target-purchase" class="toc-link">3.4 Completing the Target Purchase</a></li>
+    <li><a href="#4-business-impact-amp-risk-assessment" class="toc-link">4. Business Impact &amp; Risk Assessment</a></li>
+    <li><a href="#5-remediation-amp-security-controls" class="toc-link">5. Remediation &amp; Security Controls</a></li>
+    <li><a href="#6-tools-used" class="toc-link">6. Tools Used</a></li>
+  </ul>
+</aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p style="font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Security Research &amp; Writeups Archive</p>
+      <p class="footer-copy">Built with classic minimalist design by <a href="https://github.com/OfflineDevc" target="_blank">OfflineDevc</a> ·
+         <a href="https://tryhackme.com/p/Distowel" target="_blank">TryHackMe</a> ·
+         <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank">HackTheBox</a> ·
+         <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank">LinkedIn</a></p>
+    </div>
+  </footer>
+
+  <script src="../script.js?v=5.3"></script>
+</body>
+</html>

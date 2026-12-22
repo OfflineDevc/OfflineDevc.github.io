@@ -69,28 +69,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Filter Buttons on Homepage Bento Grid
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const cards = document.querySelectorAll('.writeup-card');
+  // 2. Filter Buttons on Homepage Bento Grids (scoped per section)
+  const filterRows = document.querySelectorAll('.filter-row');
 
-  if (filterBtns.length > 0 && cards.length > 0) {
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+  filterRows.forEach(row => {
+    const section = row.closest('.section') || document;
+    const filterBtns = row.querySelectorAll('.filter-btn');
+    const cards = section.querySelectorAll('.writeup-card');
 
-        const filter = btn.dataset.filter;
-        cards.forEach(card => {
-          const tags = card.dataset.tags || '';
-          if (filter === 'all' || tags.includes(filter)) {
-            card.style.display = 'flex';
-          } else {
-            card.style.display = 'none';
-          }
+    if (filterBtns.length > 0 && cards.length > 0) {
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const filter = btn.dataset.filter;
+          cards.forEach(card => {
+            const tags = card.dataset.tags || '';
+            if (filter === 'all' || tags.includes(filter)) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
         });
       });
-    });
-  }
+    }
+  });
 
   // 3. Mobile Sidebar Drawer Toggle
   const sidebar = document.getElementById('sidebar');

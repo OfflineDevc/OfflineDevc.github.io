@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lab 08: Server-Side Parameter Pollution in Query String — PortSwigger Writeup | Kun Poonkasetvatana</title>
+  <!-- Immediate Theme Application (Prevents FOUT) -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme) {
+          document.documentElement.setAttribute('data-theme', theme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css?v=5.3"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="writeup-page">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-badge">&gt;</span> Kun Poonkasetvatana
+        <span class="logo-handle">(@OfflineDevc)</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html" class="nav-link-item">Home</a>
+        <a href="../index.html#writeups" class="nav-link-item">THM</a>
+        <a href="../index.html#portswigger" class="nav-link-item active">PortSwigger</a>
+        <a href="../index.html#about" class="nav-link-item">About</a>
+
+        <!-- Theme Toggle Button -->
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="nav-social-pills">
+          <a href="https://tryhackme.com/p/Distowel" target="_blank" rel="noopener" class="pill-social" title="TryHackMe Profile">THM</a>
+          <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank" rel="noopener" class="pill-social" title="HackTheBox Profile">HTB</a>
+          <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank" rel="noopener" class="pill-social" title="LinkedIn Profile">IN</a>
+          <a href="https://github.com/OfflineDevc" target="_blank" rel="noopener" class="pill-social" title="GitHub Profile">GH</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- WRITEUP HERO HEADER -->
+  <header class="writeup-hero">
+    <div class="writeup-hero-inner">
+      <div class="hero-top-meta">
+        <a href="../index.html#portswigger" class="back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          All PortSwigger Labs
+        </a>
+        <div class="author-hero-pill">
+          <span class="author-live-dot"></span>
+          <span>Author: <strong>Kun Poonkasetvatana</strong> (@OfflineDevc) · Published: 20 Dec 2026</span>
+        </div>
+      </div>
+
+      <div class="hero-main-row">
+        <div class="hero-title-group">
+          <span class="room-platform-badge">PORTSWIGGER WEB SECURITY ACADEMY</span>
+          <h1 class="writeup-title">Lab 08: Server-Side Parameter Pollution in Query String</h1>
+          <p class="writeup-room-desc">Injecting %26field=reset_token into POST /forgot-password to pollute internal API query strings and extract the administrator's reset token.</p>
+        </div>
+
+        <div class="writeup-badges">
+          <span class="badge diff-hard">Critical</span>
+          <span class="badge badge-os">Business Logic & API</span>
+          <span class="badge badge-platform">PortSwigger</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SIDEBAR TOGGLE BAR -->
+  <div class="mobile-sidebar-bar">
+    <button class="mobile-sidebar-toggle" id="sidebarToggle" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <span>Browse PortSwigger Labs</span>
+    </button>
+    <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">Lab 08 (Business Logic & API)</span>
+  </div>
+
+  <!-- BACKDROP OVERLAY FOR MOBILE SIDEBAR -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN THREE-COLUMN LAYOUT -->
+  <div class="writeup-layout">
+    <aside class="writeup-sidebar" id="sidebar">
+  <div class="sidebar-author-box">
+    <div class="sidebar-author-name">Kun Poonkasetvatana</div>
+    <div class="sidebar-author-meta">
+      <span class="author-badge-tag">@OfflineDevc</span>
+      <span class="author-badge-thm">PortSwigger Labs</span>
+    </div>
+  </div>
+  <div class="sidebar-header">
+    <span>PORTSWIGGER LABS</span>
+    <span>16 LABS</span>
+  </div>
+  <nav class="sidebar-menu">
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-hard"></span><span>ACCESS CONTROL & AUTH</span></div>
+        <span class="badge diff-hard">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab01-idor.html" class="sidebar-link" title="Lab 01: Insecure Direct Object References (IDOR)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insecure Direct Object References (IDOR)</span>
+            <span class="sidebar-os-badge">Lab 01</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab02-multi-step-access-control.html" class="sidebar-link" title="Lab 02: Multi-Step Process with No Access Control">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Step Process with No Access Control</span>
+            <span class="sidebar-os-badge">Lab 02</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab03-2fa-broken-logic.html" class="sidebar-link" title="Lab 03: 2FA Broken Logic">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">2FA Broken Logic</span>
+            <span class="sidebar-os-badge">Lab 03</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab04-password-reset-poisoning.html" class="sidebar-link" title="Lab 04: Password Reset Poisoning via Middleware">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Password Reset Poisoning via Middleware</span>
+            <span class="sidebar-os-badge">Lab 04</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-medium"></span><span>BUSINESS LOGIC & API</span></div>
+        <span class="badge diff-medium">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab05-insufficient-workflow-validation.html" class="sidebar-link" title="Lab 05: Insufficient Workflow Validation">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insufficient Workflow Validation</span>
+            <span class="sidebar-os-badge">Lab 05</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab06-infinite-money-logic-flow.html" class="sidebar-link" title="Lab 06: Infinite Money Logic Flaw">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Infinite Money Logic Flaw</span>
+            <span class="sidebar-os-badge">Lab 06</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab07-mass-assignment.html" class="sidebar-link" title="Lab 07: Exploiting a Mass Assignment Vulnerability">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Exploiting a Mass Assignment Vulnerability</span>
+            <span class="sidebar-os-badge">Lab 07</span>
+          </a>
+        </li>
+        <li class="sidebar-item active">
+          <a href="portswigger-lab08-sspp-query-string.html" class="sidebar-link" title="Lab 08: Server-Side Parameter Pollution in Query String">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Server-Side Parameter Pollution in Query String</span>
+            <span class="sidebar-os-badge">Lab 08</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-medium"></span><span>RACE CONDITIONS</span></div>
+        <span class="badge diff-medium">2 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab09-multi-endpoint-race-conditions.html" class="sidebar-link" title="Lab 09: Multi-Endpoint Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Endpoint Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 09</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab10-rate-limit-race-conditions.html" class="sidebar-link" title="Lab 10: Bypassing Rate Limits via Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Bypassing Rate Limits via Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 10</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-hard"></span><span>INJECTION</span></div>
+        <span class="badge diff-hard">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab11-blind-sqli-conditional-errors.html" class="sidebar-link" title="Lab 11: Blind SQL Injection with Conditional Errors">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with Conditional Errors</span>
+            <span class="sidebar-os-badge">Lab 11</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab12-blind-sqli-oob.html" class="sidebar-link" title="Lab 12: Blind SQL Injection with OOB Exfiltration">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with OOB Exfiltration</span>
+            <span class="sidebar-os-badge">Lab 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab13-nosql-operator-injection.html" class="sidebar-link" title="Lab 13: NoSQL Operator Injection (Unknown Fields)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">NoSQL Operator Injection (Unknown Fields)</span>
+            <span class="sidebar-os-badge">Lab 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab14-blind-os-command-injection-oob.html" class="sidebar-link" title="Lab 14: Blind OS Command Injection (OOB Exfiltration)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind OS Command Injection (OOB Exfiltration)</span>
+            <span class="sidebar-os-badge">Lab 14</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-easy"></span><span>FILE UPLOAD & RCE</span></div>
+        <span class="badge diff-easy">2 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab15-polyglot-webshell-upload.html" class="sidebar-link" title="Lab 15: RCE via Polyglot Web Shell Upload">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">RCE via Polyglot Web Shell Upload</span>
+            <span class="sidebar-os-badge">Lab 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab16-webshell-race-condition.html" class="sidebar-link" title="Lab 16: Web Shell Upload via Race Condition">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Web Shell Upload via Race Condition</span>
+            <span class="sidebar-os-badge">Lab 16</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-light);">
+    <a href="../index.html#portswigger" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back to Portfolio Grid</span>
+    </a>
+  </div>
+</aside>
+
+    <main class="writeup-main">
+      <article class="writeup-content">
+<h2 id="1-executive-summary-amp-lab-overview">1. Executive Summary &amp; Lab Overview</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Lab Title</strong></td>
+<td style="text-align: left;">Exploiting Server-Side Parameter Pollution in a Query String</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Platform</strong></td>
+<td style="text-align: left;">PortSwigger Web Security Academy</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vulnerability Category</strong></td>
+<td style="text-align: left;">Injection / Server-Side Parameter Pollution (SSPP)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Severity</strong></td>
+<td style="text-align: left;">Critical</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Target Endpoint</strong></td>
+<td style="text-align: left;"><code>POST /forgot-password</code> (proxying to internal user API)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Root Cause</strong></td>
+<td style="text-align: left;">Front-end embeds unencoded user input (<code>username</code>) into an internal API query string, enabling <code>&amp;</code> (<code>%26</code>) parameter injection</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Primary Tools</strong></td>
+<td style="text-align: left;">Burp Suite (Proxy, Repeater, Intruder), Browser Developer Tools</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220002739.png" /></p>
+<h3 id="attack-chain-summary">Attack Chain Summary</h3>
+<ol>
+<li><strong>Endpoint Reconnaissance</strong>: Mapped the <code>POST /forgot-password</code> flow and compared server responses for valid versus invalid usernames.</li>
+<li><strong>SSPP Detection</strong>: Tested <code>%26</code> (<code>&amp;</code>) parameter injection in <code>username=administrator%26test=a</code>, triggering an internal API error (<code>"Parameter is not supported."</code>) that confirmed server-side query string pollution.</li>
+<li><strong>Hidden Parameter Discovery</strong>: Used Burp Intruder to fuzz parameter names after <code>%26</code>, identifying <code>field</code> (<code>{"type":"ClientError","code":400,"error":"Invalid field."}</code>).</li>
+<li><strong>Client-Side JS Analysis &amp; Token Extraction</strong>: Inspected <code>forgotPassword.js</code> in Developer Tools, discovering the <code>reset_token</code> field and <code>/forgot-password?reset_token=</code> endpoint. Supplied <code>username=administrator%26field=reset_token</code> to extract the administrator's reset token, reset the password, and deleted <code>carlos</code> from the Admin Panel.</li>
+</ol>
+<hr />
+<h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
+<p><strong>Server-Side Parameter Pollution (SSPP) in a query string</strong> occurs when a front-end web application takes user-supplied input and concatenates it directly into an internal backend API URL without URL-encoding reserved characters such as <code>&amp;</code> (<code>%26</code>), <code>#</code> (<code>%23</code>), or <code>=</code>.</p>
+<h3 id="technical-mechanism">Technical Mechanism</h3>
+<ol>
+<li><strong>Unencoded String Concatenation</strong>: When a front-end builds an internal request like <code>GET /api/internal/user?name=&lt;input&gt;&amp;role=user</code>, unencoded <code>%26</code> or <code>%23</code> characters are decoded and interpreted by the internal API as query string delimiters rather than literal data.</li>
+<li><strong>Exploitation Primitives</strong>:<br />
+   - <strong>Truncation (<code>%23</code> / <code>#</code>)</strong>: Discards trailing parameters appended by the front-end.<br />
+   - <strong>Parameter Injection (<code>%26</code> / <code>&amp;</code>)</strong>: Appends hidden internal parameters (e.g., <code>field=reset_token</code>).<br />
+   - <strong>Parameter Override</strong>: Repeats an existing parameter name to alter how the backend framework resolves values.</li>
+<li><strong>Black-Box Inference</strong>: Because internal API requests occur server-to-server, attackers rely on differential responses and API error messages to enumerate supported parameters and fields.</li>
+</ol>
+<hr />
+<h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
+<h3 id="31-mapping-post-forgot-password-amp-baseline-behavior">3.1 Mapping <code>POST /forgot-password</code> &amp; Baseline Behavior</h3>
+<p>After accessing the application, we navigated to the <strong>Forgot password</strong> feature from the login page and captured <code>POST /forgot-password</code> in Burp Suite.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220003356.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220010258.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020103.png" /></p>
+<p>We compared responses for a valid user (<code>administrator</code> / existing user) versus a non-existent user.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020140.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020204.png" /></p>
+<h3 id="32-confirming-query-string-parameter-pollution">3.2 Confirming Query String Parameter Pollution</h3>
+<p>We tested duplicate parameters and URL-encoded <code>&amp;</code> (<code>%26</code>) characters in the <code>username</code> field:</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020329.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020458.png" /></p>
+<p>Placing <code>administrator</code> first (<code>username=administrator%26test=a</code>) succeeded in reaching the internal API with an extra parameter, returning an error message confirming that the internal API parsed <code>test</code> as a separate query parameter.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020525.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020646.png" /></p>
+<h3 id="33-discovering-the-field-parameter-amp-reset-token">3.3 Discovering the <code>field</code> Parameter &amp; <code>reset_token</code></h3>
+<p>We used <strong>Burp Intruder</strong> to brute-force parameter names at <code>username=administrator%26§param§=a</code>, filtering for distinct status codes or response lengths.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220020816.png" /></p>
+<p>This revealed the supported parameter <code>field</code>, which returned:</p>
+<pre><code class="language-http">HTTP/2 400 Bad Request
+Content-Type: application/json; charset=utf-8
+
+{&quot;type&quot;:&quot;ClientError&quot;,&quot;code&quot;:400,&quot;error&quot;:&quot;Invalid field.&quot;}
+</code></pre>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220021724.png" /></p>
+<p>Testing <code>field=email</code> returned the user's email address, whereas <code>password</code>, <code>passwd</code>, and <code>pass</code> returned <code>Invalid field.</code></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220021947.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220022015.png" /></p>
+<p>Inspecting <code>forgotPassword.js</code> in the browser's Developer Tools revealed the internal field name <code>reset_token</code> and the reset endpoint <code>/forgot-password?reset_token=</code>.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220022401.png" /></p>
+<h3 id="34-extracting-the-admin-reset-token-amp-completing-the-lab">3.4 Extracting the Admin Reset Token &amp; Completing the Lab</h3>
+<p>Submitting <code>username=administrator%26field=reset_token</code> leaked the administrator's password reset token:</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220022529.png" /></p>
+<pre><code class="language-http">HTTP/2 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;result&quot;:&quot;ueexbhua2fgitebcgbj3pv2ynjj3e1ah&quot;,&quot;type&quot;:&quot;reset_token&quot;}
+</code></pre>
+<p>We navigated to <code>/forgot-password?reset_token=ueexbhua2fgitebcgbj3pv2ynjj3e1ah</code>, set a new password, logged in as <code>administrator</code>, and deleted <code>carlos</code> from the Admin Panel to solve the lab.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220022817.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220023010.png" /></p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261220023036.png" /></p>
+<hr />
+<h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
+<ul>
+<li><strong>Unauthorized Sensitive Data Exposure</strong>: Internal APIs often trust front-end requests implicitly; parameter pollution lets attackers query internal fields such as reset tokens or secrets.</li>
+<li><strong>Full Administrative Account Takeover</strong>: Leaking an administrator's reset token grants complete control over the application.</li>
+<li><strong>Authorization Bypass</strong>: Attackers can manipulate internal service parameters that are never exposed on the public UI.</li>
+<li><strong>Regulatory &amp; Compliance Risk</strong>: Exposure of user records and account takeover risks trigger GDPR/PDPA violations.</li>
+</ul>
+<hr />
+<h2 id="5-remediation-amp-security-controls">5. Remediation &amp; Security Controls</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vulnerability</th>
+<th style="text-align: left;">Impact</th>
+<th style="text-align: left;">Recommended Remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Unencoded Query String Concatenation</strong></td>
+<td style="text-align: left;">Attackers inject <code>%26</code> (<code>&amp;</code>) and <code>%23</code> (<code>#</code>) to alter internal API requests.</td>
+<td style="text-align: left;">Construct internal API URLs using structured HTTP client query builders that automatically URL-encode all user-supplied values.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Permissive <code>field</code> Parameter on Internal API</strong></td>
+<td style="text-align: left;">Sensitive attributes (<code>reset_token</code>) can be queried from the public forgot-password flow.</td>
+<td style="text-align: left;">Enforce strict allowlisting on allowed fields and parameters at the internal API layer; never trust requests solely because they originate from the front-end.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-tools-used">6. Tools Used</h2>
+<ul>
+<li><strong>Burp Suite (Proxy, Repeater, Intruder)</strong>: Detecting <code>%26</code> parameter pollution, fuzzing hidden parameter names (<code>field</code>), and extracting <code>reset_token</code>.</li>
+<li><strong>Browser Developer Tools</strong>: Reviewing <code>forgotPassword.js</code> to identify <code>reset_token</code> and <code>/forgot-password?reset_token=</code>.</li>
+</ul>
+      </article>
+
+      <!-- PREV / NEXT NAVIGATION -->
+      
+    <nav class="writeup-pagination">
+      <a href="portswigger-lab07-mass-assignment.html" class="pagination-card">
+        <span class="pagination-sub">← PREVIOUS LAB</span>
+        <span class="pagination-title">Lab 07: Exploiting a Mass Assignment Vulnerability</span>
+        <div class="pagination-badges-row">
+          <span class="pagination-badge">Critical</span>
+          <span class="pagination-badge">Business Logic & API</span>
+        </div>
+      </a>
+      <a href="portswigger-lab09-multi-endpoint-race-conditions.html" class="pagination-card" style="text-align: right;">
+        <span class="pagination-sub">NEXT LAB →</span>
+        <span class="pagination-title">Lab 09: Multi-Endpoint Race Conditions</span>
+        <div class="pagination-badges-row" style="justify-content: flex-end;">
+          <span class="pagination-badge">High</span>
+          <span class="pagination-badge">Race Conditions</span>
+        </div>
+      </a>
+    </nav>
+    
+    </main>
+
+    <aside class="toc-sidebar">
+  <div class="toc-title">ON THIS PAGE</div>
+  <ul class="toc-menu">
+    <li><a href="#1-executive-summary-amp-lab-overview" class="toc-link">1. Executive Summary &amp; Lab Overview</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#attack-chain-summary" class="toc-link">Attack Chain Summary</a></li>
+    <li><a href="#2-vulnerability-background" class="toc-link">2. Vulnerability Background</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#technical-mechanism" class="toc-link">Technical Mechanism</a></li>
+    <li><a href="#3-exploitation-walkthrough" class="toc-link">3. Exploitation Walkthrough</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#31-mapping-post-forgot-password-amp-baseline-behavior" class="toc-link">3.1 Mapping POST /forgot-password &amp; Baseline Behavior</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#32-confirming-query-string-parameter-pollution" class="toc-link">3.2 Confirming Query String Parameter Pollution</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#33-discovering-the-field-parameter-amp-reset-token" class="toc-link">3.3 Discovering the field Parameter &amp; reset_token</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#34-extracting-the-admin-reset-token-amp-completing-the-lab" class="toc-link">3.4 Extracting the Admin Reset Token &amp; Completing the Lab</a></li>
+    <li><a href="#4-business-impact-amp-risk-assessment" class="toc-link">4. Business Impact &amp; Risk Assessment</a></li>
+    <li><a href="#5-remediation-amp-security-controls" class="toc-link">5. Remediation &amp; Security Controls</a></li>
+    <li><a href="#6-tools-used" class="toc-link">6. Tools Used</a></li>
+  </ul>
+</aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p style="font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Security Research &amp; Writeups Archive</p>
+      <p class="footer-copy">Built with classic minimalist design by <a href="https://github.com/OfflineDevc" target="_blank">OfflineDevc</a> ·
+         <a href="https://tryhackme.com/p/Distowel" target="_blank">TryHackMe</a> ·
+         <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank">HackTheBox</a> ·
+         <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank">LinkedIn</a></p>
+    </div>
+  </footer>
+
+  <script src="../script.js?v=5.3"></script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+#!/usr/bin/env python3
+"""
+build_portswigger.py
+Converts all 16 polished PortSwigger Web Security Academy .md writeups
+into full HTML pages for OfflineDevc.github.io and copies referenced images.
+"""
+
+import os
+import re
+import shutil
+import urllib.parse
+import markdown
+
+# ── Paths ────────────────────────────────────────────────────────────────────
+SITE_DIR     = os.path.dirname(os.path.abspath(__file__))
+WRITEUP_DIR  = r"c:\Users\999lu\HTB\PortSwigger\polished"
+IMAGES_SRC   = r"c:\Users\999lu\HTB"
+IMAGES_DST   = os.path.join(SITE_DIR, "images")
+WRITEUPS_DST = os.path.join(SITE_DIR, "writeups")
+
+os.makedirs(IMAGES_DST, exist_ok=True)
+os.makedirs(WRITEUPS_DST, exist_ok=True)
+
+# ── Ordered PortSwigger Labs Registry ────────────────────────────────────────
+# (slug, md_file, display_title, category_group, severity, sev_class, short_badge, date, description)
+LABS = [
+    (
+        "portswigger-lab01-idor",
+        "lab01-idor.md",
+        "Lab 01: Insecure Direct Object References (IDOR)",
+        "Access Control & Auth",
+        "High",
+        "diff-hard",
+        "Lab 01",
+        "18 Dec 2026",
+        "Exploiting missing server-side authorization on sequential live-chat transcript filenames (2.txt → 1.txt) to leak another user's credentials.",
+    ),
+    (
+        "portswigger-lab02-multi-step-access-control",
+        "lab02-multi-step-access-control.md",
+        "Lab 02: Multi-Step Process with No Access Control",
+        "Access Control & Auth",
+        "Critical",
+        "diff-hard",
+        "Lab 02",
+        "18 Dec 2026",
+        "Bypassing administrative authorization on POST /admin-roles by replaying the unprotected confirmed=true confirmation step with a low-privileged session.",
+    ),
+    (
+        "portswigger-lab03-2fa-broken-logic",
+        "lab03-2fa-broken-logic.md",
+        "Lab 03: 2FA Broken Logic",
+        "Access Control & Auth",
+        "Critical",
+        "diff-hard",
+        "Lab 03",
+        "18 Dec 2026",
+        "Manipulating the client-controlled verify cookie on /login2 and brute-forcing the 4-digit OTP without rate limiting to hijack a victim account.",
+    ),
+    (
+        "portswigger-lab04-password-reset-poisoning",
+        "lab04-password-reset-poisoning.md",
+        "Lab 04: Password Reset Poisoning via Middleware",
+        "Access Control & Auth",
+        "High",
+        "diff-hard",
+        "Lab 04",
+        "18 Dec 2026",
+        "Injecting an attacker-controlled X-Forwarded-Host header into POST /forgot-password to hijack the victim's reset token via exploit server logs.",
+    ),
+    (
+        "portswigger-lab05-insufficient-workflow-validation",
+        "lab05-insufficient-workflow-validation.md",
+        "Lab 05: Insufficient Workflow Validation",
+        "Business Logic & API",
+        "Critical",
+        "diff-hard",
+        "Lab 05",
+        "19 Dec 2026",
+        "Skipping payment validation on POST /cart/checkout by replaying GET /cart/order-confirmation?order-confirmed=true directly in Burp Repeater.",
+    ),
+    (
+        "portswigger-lab06-infinite-money-logic-flow",
+        "lab06-infinite-money-logic-flow.md",
+        "Lab 06: Infinite Money Logic Flaw",
+        "Business Logic & API",
+        "Critical",
+        "diff-hard",
+        "Lab 06",
+        "19 Dec 2026",
+        "Chaining the reusable 30% SIGNUP30 coupon with $10 gift card purchases and full-value redemptions via Burp Macros & Intruder for unlimited credit.",
+    ),
+    (
+        "portswigger-lab07-mass-assignment",
+        "lab07-mass-assignment.md",
+        "Lab 07: Exploiting a Mass Assignment Vulnerability",
+        "Business Logic & API",
+        "Critical",
+        "diff-hard",
+        "Lab 07",
+        "20 Dec 2026",
+        "Discovering the hidden chosen_discount property in GET /api/checkout and injecting percentage: 100 into POST /api/checkout to buy items for free.",
+    ),
+    (
+        "portswigger-lab08-sspp-query-string",
+        "lab08-sspp-query-string.md",
+        "Lab 08: Server-Side Parameter Pollution in Query String",
+        "Business Logic & API",
+        "Critical",
+        "diff-hard",
+        "Lab 08",
+        "20 Dec 2026",
+        "Injecting %26field=reset_token into POST /forgot-password to pollute internal API query strings and extract the administrator's reset token.",
+    ),
+    (
+        "portswigger-lab09-multi-endpoint-race-conditions",
+        "lab09-multi-endpoint-race-conditions.md",
+        "Lab 09: Multi-Endpoint Race Conditions",
+        "Race Conditions",
+        "High",
+        "diff-medium",
+        "Lab 09",
+        "20 Dec 2026",
+        "Exploiting a TOCTOU race window between POST /cart/checkout and concurrent POST /cart requests using HTTP/2 single-packet parallel groups.",
+    ),
+    (
+        "portswigger-lab10-rate-limit-race-conditions",
+        "lab10-rate-limit-race-conditions.md",
+        "Lab 10: Bypassing Rate Limits via Race Conditions",
+        "Race Conditions",
+        "High",
+        "diff-medium",
+        "Lab 10",
+        "20 Dec 2026",
+        "Circumventing the 3-attempt login lockout on POST /login with Turbo Intruder single-packet HTTP/2 bursts to brute-force carlos's password.",
+    ),
+    (
+        "portswigger-lab11-blind-sqli-conditional-errors",
+        "lab11-blind-sqli-conditional-errors.md",
+        "Lab 11: Blind SQL Injection with Conditional Errors",
+        "Injection",
+        "Critical",
+        "diff-hard",
+        "Lab 11",
+        "20 Dec 2026",
+        "Triggering conditional Oracle 1/0 runtime errors (HTTP 500 vs 200) via the TrackingId cookie to exfiltrate the 20-character admin password.",
+    ),
+    (
+        "portswigger-lab12-blind-sqli-oob",
+        "lab12-blind-sqli-oob.md",
+        "Lab 12: Blind SQL Injection with OOB Exfiltration",
+        "Injection",
+        "Critical",
+        "diff-hard",
+        "Lab 12",
+        "21 Dec 2026",
+        "Using Oracle EXTRACTVALUE/xmltype XXE in TrackingId to exfiltrate the administrator password over a single Burp Collaborator DNS lookup.",
+    ),
+    (
+        "portswigger-lab13-nosql-operator-injection",
+        "lab13-nosql-operator-injection.md",
+        "Lab 13: NoSQL Operator Injection (Unknown Fields)",
+        "Injection",
+        "Critical",
+        "diff-hard",
+        "Lab 13",
+        "21 Dec 2026",
+        "Injecting MongoDB $ne and $where JavaScript expressions in POST /login to enumerate Object.keys(this) and extract the hidden newPwdTkn reset token.",
+    ),
+    (
+        "portswigger-lab14-blind-os-command-injection-oob",
+        "lab14-blind-os-command-injection-oob.md",
+        "Lab 14: Blind OS Command Injection (OOB Exfiltration)",
+        "Injection",
+        "Critical",
+        "diff-hard",
+        "Lab 14",
+        "22 Dec 2026",
+        "Injecting ||nslookup `whoami`.<collaborator>|| into POST /feedback/submit to exfiltrate the OS username via Burp Collaborator DNS logs.",
+    ),
+    (
+        "portswigger-lab15-polyglot-webshell-upload",
+        "lab15-polyglot-webshell-upload.md",
+        "Lab 15: RCE via Polyglot Web Shell Upload",
+        "File Upload & RCE",
+        "Critical",
+        "diff-hard",
+        "Lab 15",
+        "22 Dec 2026",
+        "Embedding PHP command execution into JPEG Comment metadata using exiftool to bypass image validation and achieve RCE via /files/avatars/shell.php.",
+    ),
+    (
+        "portswigger-lab16-webshell-race-condition",
+        "lab16-webshell-race-condition.md",
+        "Lab 16: Web Shell Upload via Race Condition",
+        "File Upload & RCE",
+        "Critical",
+        "diff-hard",
+        "Lab 16",
+        "22 Dec 2026",
+        "Winning the upload-first/validate-later race window by executing 1 POST /my-account/avatar against 9 parallel GET /files/avatars/shell2.php requests.",
+    ),
+]
+
+CATEGORY_ORDER = [
+    ("Access Control & Auth", "ACCESS CONTROL & AUTH", "dot-hard",   "diff-hard"),
+    ("Business Logic & API",  "BUSINESS LOGIC & API",  "dot-medium", "diff-medium"),
+    ("Race Conditions",       "RACE CONDITIONS",       "dot-medium", "diff-medium"),
+    ("Injection",             "INJECTION",             "dot-hard",   "diff-hard"),
+    ("File Upload & RCE",     "FILE UPLOAD & RCE",     "dot-easy",   "diff-easy"),
+]
+
+# ── Sidebar Generator ────────────────────────────────────────────────────────
+def generate_sidebar_html(current_slug):
+    groups = {cat: [] for cat, _, _, _ in CATEGORY_ORDER}
+    for slug, _, title, cat, sev, sev_cls, short_badge, _, _ in LABS:
+        groups[cat].append((slug, title, short_badge))
+
+    html = [
+        '<aside class="writeup-sidebar" id="sidebar">',
+        '  <div class="sidebar-author-box">',
+        '    <div class="sidebar-author-name">Kun Poonkasetvatana</div>',
+        '    <div class="sidebar-author-meta">',
+        '      <span class="author-badge-tag">@OfflineDevc</span>',
+        '      <span class="author-badge-thm">PortSwigger Labs</span>',
+        '    </div>',
+        '  </div>',
+        '  <div class="sidebar-header">',
+        '    <span>PORTSWIGGER LABS</span>',
+        f'    <span>{len(LABS)} LABS</span>',
+        '  </div>',
+        '  <nav class="sidebar-menu">',
+    ]
+
+    for cat_key, label, dot_cls, badge_cls in CATEGORY_ORDER:
+        items = groups[cat_key]
+        lab_word = "LAB" if len(items) == 1 else "LABS"
+        html.append('    <div class="sidebar-group">')
+        html.append('      <div class="sidebar-group-header">')
+        html.append(f'        <div class="group-left"><span class="diff-indicator {dot_cls}"></span><span>{label}</span></div>')
+        html.append(f'        <span class="badge {badge_cls}">{len(items)} {lab_word}</span>')
+        html.append('      </div>')
+        html.append('      <ul class="sidebar-list">')
+        for slug, title, short_badge in items:
+            active_cls = " active" if slug == current_slug else ""
+            short_title = title.split(": ", 1)[-1]
+            html.append(f'        <li class="sidebar-item{active_cls}">')
+            html.append(f'          <a href="{slug}.html" class="sidebar-link" title="{title}">')
+            html.append('            <span class="sidebar-item-bullet"></span>')
+            html.append(f'            <span class="sidebar-item-title">{short_title}</span>')
+            html.append(f'            <span class="sidebar-os-badge">{short_badge}</span>')
+            html.append('          </a>')
+            html.append('        </li>')
+        html.append('      </ul>')
+        html.append('    </div>')
+
+    html.extend([
+        '  </nav>',
+        '  <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-light);">',
+        '    <a href="../index.html#portswigger" class="back-link">',
+        '      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+        '      <span>Back to Portfolio Grid</span>',
+        '    </a>',
+        '  </div>',
+        '</aside>',
+    ])
+    return '\n'.join(html)
+
+# ── Next / Previous Navigation ───────────────────────────────────────────────
+def generate_pagination_html(current_index):
+    n = len(LABS)
+    prev_idx = (current_index - 1) % n
+    next_idx = (current_index + 1) % n
+
+    prev_slug, _, prev_title, prev_cat, prev_sev, _, _, _, _ = LABS[prev_idx]
+    next_slug, _, next_title, next_cat, next_sev, _, _, _, _ = LABS[next_idx]
+
+    return f"""
+    <nav class="writeup-pagination">
+      <a href="{prev_slug}.html" class="pagination-card">
+        <span class="pagination-sub">← PREVIOUS LAB</span>
+        <span class="pagination-title">{prev_title}</span>
+        <div class="pagination-badges-row">
+          <span class="pagination-badge">{prev_sev}</span>
+          <span class="pagination-badge">{prev_cat}</span>
+        </div>
+      </a>
+      <a href="{next_slug}.html" class="pagination-card" style="text-align: right;">
+        <span class="pagination-sub">NEXT LAB →</span>
+        <span class="pagination-title">{next_title}</span>
+        <div class="pagination-badges-row" style="justify-content: flex-end;">
+          <span class="pagination-badge">{next_sev}</span>
+          <span class="pagination-badge">{next_cat}</span>
+        </div>
+      </a>
+    </nav>
+    """
+
+# ── Preprocess Markdown ──────────────────────────────────────────────────────
+IMG_RE = re.compile(r'!\[\[([^\]]+\.png)\]\]', re.IGNORECASE)
+
+def preprocess_markdown(text, images_used):
+    def replace_img(m):
+        fname = m.group(1).strip()
+        images_used.add(fname)
+        encoded = urllib.parse.quote(fname)
+        return f'![screenshot](../images/{encoded})'
+    return IMG_RE.sub(replace_img, text)
+
+# ── Headings & Table of Contents Generator ───────────────────────────────────
+def process_headings_and_generate_toc(html_content):
+    headings = []
+    used_ids = set()
+
+    def make_id(title_text):
+        cleaned = re.sub(r'<[^>]+>', '', title_text).strip()
+        slug = re.sub(r'[^a-zA-Z0-9\s_-]', '', cleaned).strip().lower()
+        slug = re.sub(r'[\s_]+', '-', slug) or "section"
+        orig_slug = slug
+        counter = 1
+        while slug in used_ids:
+            slug = f"{orig_slug}-{counter}"
+            counter += 1
+        used_ids.add(slug)
+        return slug
+
+    def replace_h2_h3(match):
+        tag = match.group(1).lower()
+        attrs = match.group(2)
+        inner = match.group(3)
+        id_match = re.search(r'id=["\']([^"\']+)["\']', attrs)
+        heading_id = id_match.group(1) if id_match else make_id(inner)
+        clean_title = re.sub(r'<[^>]+>', '', inner).strip()
+        headings.append((tag, heading_id, clean_title))
+        return f'<{tag} id="{heading_id}"{attrs}>{inner}</{tag}>'
+
+    pattern = re.compile(r'<(h[23])(\s*[^>]*)>(.*?)</\1>', re.IGNORECASE | re.DOTALL)
+    modified_html = pattern.sub(replace_h2_h3, html_content)
+
+    toc_html_list = [
+        '<aside class="toc-sidebar">',
+        '  <div class="toc-title">ON THIS PAGE</div>',
+        '  <ul class="toc-menu">',
+    ]
+    for tag, heading_id, title in headings:
+        indent = ' style="padding-left: 12px; font-size: 12.5px;"' if tag == 'h3' else ''
+        toc_html_list.append(f'    <li{indent}><a href="#{heading_id}" class="toc-link">{title}</a></li>')
+    if not headings:
+        toc_html_list.append('    <li><a href="#overview" class="toc-link">Top of Article</a></li>')
+    toc_html_list.extend(['  </ul>', '</aside>'])
+    return modified_html, '\n'.join(toc_html_list)
+
+# ── Page HTML Template ───────────────────────────────────────────────────────
+def render_page(index, slug, title, cat, severity, sev_cls, short_badge, date, desc, content_html):
+    sidebar_html = generate_sidebar_html(slug)
+    pagination_html = generate_pagination_html(index)
+    modified_content, toc_html = process_headings_and_generate_toc(content_html)
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{title} — PortSwigger Writeup | Kun Poonkasetvatana</title>
+  <!-- Immediate Theme Application (Prevents FOUT) -->
+  <script>
+    (function() {{
+      try {{
+        var theme = localStorage.getItem('theme');
+        if (theme) {{
+          document.documentElement.setAttribute('data-theme', theme);
+        }} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }}
+      }} catch (e) {{}}
+    }})();
+  </script>
+  <link rel="stylesheet" href="../style.css?v=5.3"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="writeup-page">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-badge">&gt;</span> Kun Poonkasetvatana
+        <span class="logo-handle">(@OfflineDevc)</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html" class="nav-link-item">Home</a>
+        <a href="../index.html#writeups" class="nav-link-item">THM</a>
+        <a href="../index.html#portswigger" class="nav-link-item active">PortSwigger</a>
+        <a href="../index.html#about" class="nav-link-item">About</a>
+
+        <!-- Theme Toggle Button -->
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="nav-social-pills">
+          <a href="https://tryhackme.com/p/Distowel" target="_blank" rel="noopener" class="pill-social" title="TryHackMe Profile">THM</a>
+          <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank" rel="noopener" class="pill-social" title="HackTheBox Profile">HTB</a>
+          <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank" rel="noopener" class="pill-social" title="LinkedIn Profile">IN</a>
+          <a href="https://github.com/OfflineDevc" target="_blank" rel="noopener" class="pill-social" title="GitHub Profile">GH</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- WRITEUP HERO HEADER -->
+  <header class="writeup-hero">
+    <div class="writeup-hero-inner">
+      <div class="hero-top-meta">
+        <a href="../index.html#portswigger" class="back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          All PortSwigger Labs
+        </a>
+        <div class="author-hero-pill">
+          <span class="author-live-dot"></span>
+          <span>Author: <strong>Kun Poonkasetvatana</strong> (@OfflineDevc) · Published: {date}</span>
+        </div>
+      </div>
+
+      <div class="hero-main-row">
+        <div class="hero-title-group">
+          <span class="room-platform-badge">PORTSWIGGER WEB SECURITY ACADEMY</span>
+          <h1 class="writeup-title">{title}</h1>
+          <p class="writeup-room-desc">{desc}</p>
+        </div>
+
+        <div class="writeup-badges">
+          <span class="badge {sev_cls}">{severity}</span>
+          <span class="badge badge-os">{cat}</span>
+          <span class="badge badge-platform">PortSwigger</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SIDEBAR TOGGLE BAR -->
+  <div class="mobile-sidebar-bar">
+    <button class="mobile-sidebar-toggle" id="sidebarToggle" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <span>Browse PortSwigger Labs</span>
+    </button>
+    <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">{short_badge} ({cat})</span>
+  </div>
+
+  <!-- BACKDROP OVERLAY FOR MOBILE SIDEBAR -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN THREE-COLUMN LAYOUT -->
+  <div class="writeup-layout">
+    {sidebar_html}
+
+    <main class="writeup-main">
+      <article class="writeup-content">
+{modified_content}
+      </article>
+
+      <!-- PREV / NEXT NAVIGATION -->
+      {pagination_html}
+    </main>
+
+    {toc_html}
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p style="font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Security Research &amp; Writeups Archive</p>
+      <p class="footer-copy">Built with classic minimalist design by <a href="https://github.com/OfflineDevc" target="_blank">OfflineDevc</a> ·
+         <a href="https://tryhackme.com/p/Distowel" target="_blank">TryHackMe</a> ·
+         <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank">HackTheBox</a> ·
+         <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank">LinkedIn</a></p>
+    </div>
+  </footer>
+
+  <script src="../script.js?v=5.3"></script>
+</body>
+</html>
+"""
+
+# ── Build All 16 PortSwigger Writeups ────────────────────────────────────────
+md_ext = ['fenced_code', 'tables', 'nl2br', 'sane_lists']
+
+total_images = 0
+missing_images = []
+
+for idx, (slug, md_file, title, cat, severity, sev_cls, short_badge, date, desc) in enumerate(LABS):
+    md_path = os.path.join(WRITEUP_DIR, md_file)
+    with open(md_path, 'r', encoding='utf-8') as f:
+        raw_md = f.read()
+
+    images_used = set()
+    cleaned_md = preprocess_markdown(raw_md, images_used)
+    content_html = markdown.markdown(cleaned_md, extensions=md_ext)
+    full_html = render_page(idx, slug, title, cat, severity, sev_cls, short_badge, date, desc, content_html)
+
+    out_path = os.path.join(WRITEUPS_DST, f"{slug}.html")
+    with open(out_path, 'w', encoding='utf-8') as f:
+        f.write(full_html)
+
+    for img_name in images_used:
+        src = os.path.join(IMAGES_SRC, img_name)
+        dst = os.path.join(IMAGES_DST, img_name)
+        if os.path.exists(src):
+            shutil.copy2(src, dst)
+            total_images += 1
+        else:
+            missing_images.append((slug, img_name))
+
+    print(f"  [{idx+1:02d}/16] {title} -> {slug}.html ({len(images_used)} imgs)")
+
+print(f"\nDone! Generated 16 PortSwigger HTML writeups and copied {total_images} images.")
+if missing_images:
+    print("MISSING IMAGES:", missing_images)

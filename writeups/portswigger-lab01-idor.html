@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lab 01: Insecure Direct Object References (IDOR) — PortSwigger Writeup | Kun Poonkasetvatana</title>
+  <!-- Immediate Theme Application (Prevents FOUT) -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme) {
+          document.documentElement.setAttribute('data-theme', theme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css?v=5.3"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="writeup-page">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-badge">&gt;</span> Kun Poonkasetvatana
+        <span class="logo-handle">(@OfflineDevc)</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html" class="nav-link-item">Home</a>
+        <a href="../index.html#writeups" class="nav-link-item">THM</a>
+        <a href="../index.html#portswigger" class="nav-link-item active">PortSwigger</a>
+        <a href="../index.html#about" class="nav-link-item">About</a>
+
+        <!-- Theme Toggle Button -->
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="nav-social-pills">
+          <a href="https://tryhackme.com/p/Distowel" target="_blank" rel="noopener" class="pill-social" title="TryHackMe Profile">THM</a>
+          <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank" rel="noopener" class="pill-social" title="HackTheBox Profile">HTB</a>
+          <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank" rel="noopener" class="pill-social" title="LinkedIn Profile">IN</a>
+          <a href="https://github.com/OfflineDevc" target="_blank" rel="noopener" class="pill-social" title="GitHub Profile">GH</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- WRITEUP HERO HEADER -->
+  <header class="writeup-hero">
+    <div class="writeup-hero-inner">
+      <div class="hero-top-meta">
+        <a href="../index.html#portswigger" class="back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          All PortSwigger Labs
+        </a>
+        <div class="author-hero-pill">
+          <span class="author-live-dot"></span>
+          <span>Author: <strong>Kun Poonkasetvatana</strong> (@OfflineDevc) · Published: 18 Dec 2026</span>
+        </div>
+      </div>
+
+      <div class="hero-main-row">
+        <div class="hero-title-group">
+          <span class="room-platform-badge">PORTSWIGGER WEB SECURITY ACADEMY</span>
+          <h1 class="writeup-title">Lab 01: Insecure Direct Object References (IDOR)</h1>
+          <p class="writeup-room-desc">Exploiting missing server-side authorization on sequential live-chat transcript filenames (2.txt → 1.txt) to leak another user's credentials.</p>
+        </div>
+
+        <div class="writeup-badges">
+          <span class="badge diff-hard">High</span>
+          <span class="badge badge-os">Access Control & Auth</span>
+          <span class="badge badge-platform">PortSwigger</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SIDEBAR TOGGLE BAR -->
+  <div class="mobile-sidebar-bar">
+    <button class="mobile-sidebar-toggle" id="sidebarToggle" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <span>Browse PortSwigger Labs</span>
+    </button>
+    <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">Lab 01 (Access Control & Auth)</span>
+  </div>
+
+  <!-- BACKDROP OVERLAY FOR MOBILE SIDEBAR -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN THREE-COLUMN LAYOUT -->
+  <div class="writeup-layout">
+    <aside class="writeup-sidebar" id="sidebar">
+  <div class="sidebar-author-box">
+    <div class="sidebar-author-name">Kun Poonkasetvatana</div>
+    <div class="sidebar-author-meta">
+      <span class="author-badge-tag">@OfflineDevc</span>
+      <span class="author-badge-thm">PortSwigger Labs</span>
+    </div>
+  </div>
+  <div class="sidebar-header">
+    <span>PORTSWIGGER LABS</span>
+    <span>16 LABS</span>
+  </div>
+  <nav class="sidebar-menu">
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-hard"></span><span>ACCESS CONTROL & AUTH</span></div>
+        <span class="badge diff-hard">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item active">
+          <a href="portswigger-lab01-idor.html" class="sidebar-link" title="Lab 01: Insecure Direct Object References (IDOR)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insecure Direct Object References (IDOR)</span>
+            <span class="sidebar-os-badge">Lab 01</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab02-multi-step-access-control.html" class="sidebar-link" title="Lab 02: Multi-Step Process with No Access Control">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Step Process with No Access Control</span>
+            <span class="sidebar-os-badge">Lab 02</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab03-2fa-broken-logic.html" class="sidebar-link" title="Lab 03: 2FA Broken Logic">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">2FA Broken Logic</span>
+            <span class="sidebar-os-badge">Lab 03</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab04-password-reset-poisoning.html" class="sidebar-link" title="Lab 04: Password Reset Poisoning via Middleware">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Password Reset Poisoning via Middleware</span>
+            <span class="sidebar-os-badge">Lab 04</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-medium"></span><span>BUSINESS LOGIC & API</span></div>
+        <span class="badge diff-medium">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab05-insufficient-workflow-validation.html" class="sidebar-link" title="Lab 05: Insufficient Workflow Validation">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insufficient Workflow Validation</span>
+            <span class="sidebar-os-badge">Lab 05</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab06-infinite-money-logic-flow.html" class="sidebar-link" title="Lab 06: Infinite Money Logic Flaw">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Infinite Money Logic Flaw</span>
+            <span class="sidebar-os-badge">Lab 06</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab07-mass-assignment.html" class="sidebar-link" title="Lab 07: Exploiting a Mass Assignment Vulnerability">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Exploiting a Mass Assignment Vulnerability</span>
+            <span class="sidebar-os-badge">Lab 07</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab08-sspp-query-string.html" class="sidebar-link" title="Lab 08: Server-Side Parameter Pollution in Query String">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Server-Side Parameter Pollution in Query String</span>
+            <span class="sidebar-os-badge">Lab 08</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-medium"></span><span>RACE CONDITIONS</span></div>
+        <span class="badge diff-medium">2 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab09-multi-endpoint-race-conditions.html" class="sidebar-link" title="Lab 09: Multi-Endpoint Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Endpoint Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 09</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab10-rate-limit-race-conditions.html" class="sidebar-link" title="Lab 10: Bypassing Rate Limits via Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Bypassing Rate Limits via Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 10</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-hard"></span><span>INJECTION</span></div>
+        <span class="badge diff-hard">4 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab11-blind-sqli-conditional-errors.html" class="sidebar-link" title="Lab 11: Blind SQL Injection with Conditional Errors">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with Conditional Errors</span>
+            <span class="sidebar-os-badge">Lab 11</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab12-blind-sqli-oob.html" class="sidebar-link" title="Lab 12: Blind SQL Injection with OOB Exfiltration">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with OOB Exfiltration</span>
+            <span class="sidebar-os-badge">Lab 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab13-nosql-operator-injection.html" class="sidebar-link" title="Lab 13: NoSQL Operator Injection (Unknown Fields)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">NoSQL Operator Injection (Unknown Fields)</span>
+            <span class="sidebar-os-badge">Lab 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab14-blind-os-command-injection-oob.html" class="sidebar-link" title="Lab 14: Blind OS Command Injection (OOB Exfiltration)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind OS Command Injection (OOB Exfiltration)</span>
+            <span class="sidebar-os-badge">Lab 14</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-easy"></span><span>FILE UPLOAD & RCE</span></div>
+        <span class="badge diff-easy">2 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab15-polyglot-webshell-upload.html" class="sidebar-link" title="Lab 15: RCE via Polyglot Web Shell Upload">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">RCE via Polyglot Web Shell Upload</span>
+            <span class="sidebar-os-badge">Lab 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab16-webshell-race-condition.html" class="sidebar-link" title="Lab 16: Web Shell Upload via Race Condition">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Web Shell Upload via Race Condition</span>
+            <span class="sidebar-os-badge">Lab 16</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-light);">
+    <a href="../index.html#portswigger" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back to Portfolio Grid</span>
+    </a>
+  </div>
+</aside>
+
+    <main class="writeup-main">
+      <article class="writeup-content">
+<h2 id="1-executive-summary-amp-lab-overview">1. Executive Summary &amp; Lab Overview</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Lab Title</strong></td>
+<td style="text-align: left;">Insecure Direct Object References (IDOR)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Platform</strong></td>
+<td style="text-align: left;">PortSwigger Web Security Academy</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vulnerability Category</strong></td>
+<td style="text-align: left;">Broken Access Control (OWASP A01:2021)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Severity</strong></td>
+<td style="text-align: left;">High</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Target Feature</strong></td>
+<td style="text-align: left;">Live Chat Transcript Download</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Root Cause</strong></td>
+<td style="text-align: left;">Missing server-side authorization on sequential transcript filenames (<code>1.txt</code>, <code>2.txt</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Primary Tools</strong></td>
+<td style="text-align: left;">Burp Suite (Proxy Intercept), Browser Developer Tools</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218132443.png" /></p>
+<h3 id="attack-chain-summary">Attack Chain Summary</h3>
+<ol>
+<li><strong>Reconnaissance &amp; Feature Mapping</strong>: Accessed the target web application and identified the <strong>Live Chat</strong> feature offering a <strong>View transcript</strong> download function.</li>
+<li><strong>Traffic Analysis</strong>: Observed that clicking <strong>View transcript</strong> triggered a download for a sequentially named file (<code>2.txt</code>), suggesting the existence of earlier transcripts such as <code>1.txt</code>.</li>
+<li><strong>Request Interception &amp; Parameter Tampering</strong>: Intercepted the transcript download request in Burp Suite Proxy, forwarded the initial <code>POST</code> download action, and modified the subsequent file reference from <code>2.txt</code> to <code>1.txt</code>.</li>
+<li><strong>Sensitive Data Exposure</strong>: Successfully retrieved <code>1.txt</code>, exposing another user's private chat transcript (containing credentials) to complete the lab.</li>
+</ol>
+<hr />
+<h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
+<p><strong>Insecure Direct Object Reference (IDOR)</strong> is a subtype of <strong>Broken Access Control</strong> in which an application exposes a direct reference to an internal implementation object—such as a database primary key, user ID, order ID, or static filename—and accepts user-supplied input to retrieve that object without enforcing server-side authorization checks.</p>
+<h3 id="technical-mechanism">Technical Mechanism</h3>
+<p>Web applications frequently pass object identifiers through HTTP requests:</p>
+<ul>
+<li><strong>Database Identifiers</strong>: <code>user_id=1004</code>, <code>order_id=5521</code>, or <code>?id=100</code>.</li>
+<li><strong>Static Filenames / Paths</strong>: <code>file=invoice_2024.pdf</code> or <code>download.php?doc=report_1.txt</code>.</li>
+</ul>
+<p>When a backend verifies only <em>authentication</em> (that a user holds a valid session) without verifying <em>authorization</em> (that the session owner is permitted to access the requested object), an attacker can tamper with the identifier to access arbitrary records:</p>
+<pre><code class="language-http">GET /api/v1/receipt?id=100 HTTP/1.1
+Host: example.com
+Cookie: session=abc_userA_session_token
+</code></pre>
+<pre><code class="language-sql">-- Vulnerable query: missing ownership verification
+SELECT * FROM receipts WHERE id = $_GET['id'];
+</code></pre>
+<p>Because <code>AND user_id = current_logged_in_user_id</code> is omitted, changing <code>id=100</code> to <code>id=101</code> returns another user's receipt.</p>
+<h3 id="common-idor-variants">Common IDOR Variants</h3>
+<ul>
+<li><strong>Parameter Tampering</strong>: Modifying IDs in query strings, JSON/form request bodies, cookies, or HTTP headers.</li>
+<li><strong>Predictable Static Files</strong>: Storing user-generated assets (transcripts, invoices, reports) in sequentially named files such as <code>1.txt</code>, <code>2.txt</code>, and <code>3.txt</code>.</li>
+<li><strong>HTTP Method Discrepancies</strong>: Enforcing authorization checks on <code>PUT</code> or <code>DELETE</code> while leaving <code>GET</code> or <code>POST</code> endpoints unprotected.</li>
+</ul>
+<hr />
+<h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
+<h3 id="31-accessing-the-application-amp-identifying-the-target-feature">3.1 Accessing the Application &amp; Identifying the Target Feature</h3>
+<p>After launching the lab instance, we navigated to the main web application and reviewed the available user-facing functionality.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135115.png" /></p>
+<p>We identified a <strong>Live Chat</strong> feature on the application.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135153.png" /></p>
+<h3 id="32-observing-the-transcript-download-request">3.2 Observing the Transcript Download Request</h3>
+<p>Clicking <strong>View transcript</strong> downloaded a file named <code>2.txt</code>. This sequential naming convention immediately raised the hypothesis that <code>1.txt</code> might exist and contain another user's conversation. Inspecting the request flow in the browser's Network panel confirmed how the transcript was fetched.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135312.png" /></p>
+<h3 id="33-intercepting-amp-tampering-via-burp-suite-proxy">3.3 Intercepting &amp; Tampering via Burp Suite Proxy</h3>
+<p>We enabled <strong>Intercept</strong> in Burp Suite Proxy and clicked <strong>View transcript</strong> again to inspect each request in sequence.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218135356.png" /></p>
+<p>The first intercepted request handled the initial chat submission/download trigger and contained no directly modifiable filename parameter.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140430.png" /></p>
+<p>After forwarding the initial <code>POST</code> download-transcript request, a subsequent request was intercepted referencing the static transcript filename <code>2.txt</code>.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140510.png" /></p>
+<p>We modified the filename parameter from <code>2.txt</code> to <code>1.txt</code> and prepared to forward the tampered request.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140537.png" /></p>
+<h3 id="34-retrieving-another-users-transcript">3.4 Retrieving Another User's Transcript</h3>
+<p>Forwarding the modified request returned the contents of <code>1.txt</code>, revealing another user's live chat transcript without any ownership verification.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140618.png" /></p>
+<p>Using the leaked credentials from the transcript resolved the lab objective.</p>
+<p><img alt="screenshot" src="../images/Pasted%20image%2020261218140659.png" /></p>
+<hr />
+<h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
+<p>Although technically straightforward, IDOR vulnerabilities frequently lead to critical business consequences:</p>
+<ul>
+<li><strong>Mass Data Exposure</strong>: Predictable sequential identifiers allow attackers to automate enumeration and scrape thousands of sensitive records within minutes.</li>
+<li><strong>Regulatory &amp; Compliance Violations</strong>: Exposure of personally identifiable information (PII), financial records, or private communications violates frameworks such as GDPR and PDPA, resulting in severe legal and financial penalties.</li>
+<li><strong>Account Takeover (ATO)</strong>: When exposed objects contain credentials, password reset tokens, or session data (as demonstrated in this lab), attackers can immediately compromise victim accounts.</li>
+<li><strong>Reputational Damage</strong>: Unauthorized access to private customer data severely undermines user trust across e-commerce, SaaS, and financial platforms.</li>
+</ul>
+<hr />
+<h2 id="5-remediation-amp-security-controls">5. Remediation &amp; Security Controls</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vulnerability</th>
+<th style="text-align: left;">Impact</th>
+<th style="text-align: left;">Recommended Remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Missing Server-Side Authorization (IDOR)</strong></td>
+<td style="text-align: left;">Unauthorized access to arbitrary users' chat transcripts and embedded credentials.</td>
+<td style="text-align: left;">Enforce strict server-side ownership checks on every request referencing a user resource. Verify that the authenticated session owns or is authorized to access the requested object before returning data.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sequential / Predictable Filenames</strong></td>
+<td style="text-align: left;">Trivial enumeration of stored files (<code>1.txt</code>, <code>2.txt</code>, etc.).</td>
+<td style="text-align: left;">Replace sequential integer identifiers with cryptographically random, unguessable identifiers (e.g., UUIDv4) as defense-in-depth alongside server-side authorization. Avoid relying on obfuscation or Base64 encoding alone.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-tools-used">6. Tools Used</h2>
+<ul>
+<li><strong>Burp Suite (Proxy Intercept)</strong>: Intercepting and modifying HTTP requests targeting the transcript download endpoint.</li>
+<li><strong>Browser Developer Tools (Network Tab)</strong>: Mapping the live chat download flow and observing the <code>2.txt</code> filename pattern.</li>
+</ul>
+      </article>
+
+      <!-- PREV / NEXT NAVIGATION -->
+      
+    <nav class="writeup-pagination">
+      <a href="portswigger-lab16-webshell-race-condition.html" class="pagination-card">
+        <span class="pagination-sub">← PREVIOUS LAB</span>
+        <span class="pagination-title">Lab 16: Web Shell Upload via Race Condition</span>
+        <div class="pagination-badges-row">
+          <span class="pagination-badge">Critical</span>
+          <span class="pagination-badge">File Upload & RCE</span>
+        </div>
+      </a>
+      <a href="portswigger-lab02-multi-step-access-control.html" class="pagination-card" style="text-align: right;">
+        <span class="pagination-sub">NEXT LAB →</span>
+        <span class="pagination-title">Lab 02: Multi-Step Process with No Access Control</span>
+        <div class="pagination-badges-row" style="justify-content: flex-end;">
+          <span class="pagination-badge">Critical</span>
+          <span class="pagination-badge">Access Control & Auth</span>
+        </div>
+      </a>
+    </nav>
+    
+    </main>
+
+    <aside class="toc-sidebar">
+  <div class="toc-title">ON THIS PAGE</div>
+  <ul class="toc-menu">
+    <li><a href="#1-executive-summary-amp-lab-overview" class="toc-link">1. Executive Summary &amp; Lab Overview</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#attack-chain-summary" class="toc-link">Attack Chain Summary</a></li>
+    <li><a href="#2-vulnerability-background" class="toc-link">2. Vulnerability Background</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#technical-mechanism" class="toc-link">Technical Mechanism</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#common-idor-variants" class="toc-link">Common IDOR Variants</a></li>
+    <li><a href="#3-exploitation-walkthrough" class="toc-link">3. Exploitation Walkthrough</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#31-accessing-the-application-amp-identifying-the-target-feature" class="toc-link">3.1 Accessing the Application &amp; Identifying the Target Feature</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#32-observing-the-transcript-download-request" class="toc-link">3.2 Observing the Transcript Download Request</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#33-intercepting-amp-tampering-via-burp-suite-proxy" class="toc-link">3.3 Intercepting &amp; Tampering via Burp Suite Proxy</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#34-retrieving-another-users-transcript" class="toc-link">3.4 Retrieving Another User's Transcript</a></li>
+    <li><a href="#4-business-impact-amp-risk-assessment" class="toc-link">4. Business Impact &amp; Risk Assessment</a></li>
+    <li><a href="#5-remediation-amp-security-controls" class="toc-link">5. Remediation &amp; Security Controls</a></li>
+    <li><a href="#6-tools-used" class="toc-link">6. Tools Used</a></li>
+  </ul>
+</aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p style="font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Security Research &amp; Writeups Archive</p>
+      <p class="footer-copy">Built with classic minimalist design by <a href="https://github.com/OfflineDevc" target="_blank">OfflineDevc</a> ·
+         <a href="https://tryhackme.com/p/Distowel" target="_blank">TryHackMe</a> ·
+         <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank">HackTheBox</a> ·
+         <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank">LinkedIn</a></p>
+    </div>
+  </footer>
+
+  <script src="../script.js?v=5.3"></script>
+</body>
+</html>
