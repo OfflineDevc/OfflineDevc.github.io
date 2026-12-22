@@ -1513,13 +1513,12 @@ blockquote p:last-child {
 }
 
 .archive-toolbar-box {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  border-radius: 10px;
-  padding: 14px 18px;
+  background-color: transparent;
+  border: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .archive-toolbar-top {
@@ -1938,8 +1937,8 @@ html[data-theme="dark"] .writeup-card::before {
 
 /* Skills / Vulnerability Matrix Strip */
 .skills-matrix-wrap {
-  padding-top: 12px;
-  border-top: 1px solid var(--border-light);
+  padding-top: 2px;
+  border-top: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
