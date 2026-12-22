@@ -331,15 +331,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Platform Switcher + Unified Real-Time Search & Filter
+  // 2. Platform Switcher + Unified Real-Time Search, Topic Chips & Filter
   const platformTabs = document.querySelectorAll('.platform-tab-btn');
   const thmSection = document.getElementById('writeups');
   const psSection = document.getElementById('portswigger');
   const searchInput = document.getElementById('archiveSearch');
+  let activePlatform = 'all';
+  let activeTopic = '';
+
+  const topicRules = {
+    'idor': ['idor', 'access-auth', 'access-control', '2fa', 'host-header'],
+    'sqli': ['sqli', 'nosql', 'oracle', 'mongodb', 'injection'],
+    'race-condition': ['race-condition', 'toctou', 'turbo-intruder'],
+    'business-logic': ['business-logic', 'workflow', 'arbitrage', 'mass-assignment', 'sspp'],
+    'rce': ['rce', 'file-upload', 'polyglot', 'os-cmd', 'bof', 'jenkins', 'printspoofer'],
+    'ad': ['ad', 'bloodhound', 'kerberoast'],
+    'wordpress': ['wordpress', 'wpscan'],
+    'tunnel': ['tunnel', 'pivot', 'chisel', 'docker']
+  };
 
   const applySectionFilters = () => {
     const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const topicTags = activeTopic ? (topicRules[activeTopic] || [activeTopic]) : null;
+
     document.querySelectorAll('.section').forEach(section => {
+      const isThm = section.id === 'writeups';
+      const isPs = section.id === 'portswigger';
+      const platformVisible =
+        activePlatform === 'all' ||
+        (activePlatform === 'thm' && isThm) ||
+        (activePlatform === 'portswigger' && isPs);
+
       const grid = section.querySelector('.writeup-grid');
       if (!grid) return;
       const activeBtn = section.querySelector('.filter-row .filter-btn.active');
@@ -348,23 +370,39 @@ document.addEventListener('DOMContentLoaded', () => {
       let visibleCount = 0;
 
       cards.forEach(card => {
-        const tags = (card.dataset.tags || '').toLowerCase();
+        const tagList = (card.dataset.tags || '').toLowerCase().split(/\s+/).filter(Boolean);
+        const tagsStr = tagList.join(' ');
         const text = card.innerText.toLowerCase();
-        const matchesFilter = (filter === 'all' || tags.includes(filter));
-        const matchesSearch = (!q || text.includes(q) || tags.includes(q));
-        const show = matchesFilter && matchesSearch;
+
+        const matchesFilter = (filter === 'all' || tagList.includes(filter));
+        const matchesSearch = (!q || text.includes(q) || tagsStr.includes(q));
+        const matchesTopic = (!topicTags || topicTags.some(t => tagList.includes(t)));
+        const show = matchesFilter && matchesSearch && matchesTopic;
+
         card.style.display = show ? 'flex' : 'none';
-        if (show) visibleCount++;
+        if (show) {
+          card.classList.remove('reveal-pending');
+          card.classList.add('reveal-visible');
+          visibleCount++;
+        }
       });
 
+      if (!platformVisible) {
+        section.style.display = 'none';
+      } else if ((q || activeTopic) && visibleCount === 0 && activePlatform === 'all') {
+        section.style.display = 'none';
+      } else {
+        section.style.display = '';
+      }
+
       let emptyMsg = grid.querySelector('.search-empty-msg');
-      if (visibleCount === 0 && q) {
+      if (visibleCount === 0 && (q || activeTopic) && platformVisible && section.style.display !== 'none') {
         if (!emptyMsg) {
           emptyMsg = document.createElement('div');
           emptyMsg.className = 'search-empty-msg';
           grid.appendChild(emptyMsg);
         }
-        emptyMsg.textContent = `No writeups matching "${searchInput.value.trim()}" in this section.`;
+        emptyMsg.textContent = `No matching writeups found.`;
         emptyMsg.style.display = 'block';
       } else if (emptyMsg) {
         emptyMsg.style.display = 'none';
@@ -373,9 +411,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const applyPlatformFilter = (platform) => {
+    activePlatform = platform;
     platformTabs.forEach(t => t.classList.toggle('active', t.dataset.platform === platform));
-    if (thmSection) thmSection.style.display = (platform === 'all' || platform === 'thm') ? '' : 'none';
-    if (psSection) psSection.style.display = (platform === 'all' || platform === 'portswigger') ? '' : 'none';
+    applySectionFilters();
   };
 
   if (platformTabs.length > 0 && thmSection && psSection) {
@@ -783,24 +821,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 11. Skills / Vulnerability Matrix Quick Chips
   const skillChips = document.querySelectorAll('.skill-chip');
-  if (skillChips.length > 0 && searchInput) {
+  if (skillChips.length > 0) {
     skillChips.forEach(chip => {
       chip.addEventListener('click', () => {
         const wasActive = chip.classList.contains('active');
         skillChips.forEach(c => c.classList.remove('active'));
         if (wasActive) {
-          searchInput.value = '';
+          activeTopic = '';
         } else {
           chip.classList.add('active');
-          searchInput.value = chip.dataset.topic || '';
+          activeTopic = chip.dataset.topic || '';
         }
         applyPlatformFilter('all');
-        applySectionFilters();
       });
-    });
-    searchInput.addEventListener('input', () => {
-      const val = searchInput.value.trim().toLowerCase();
-      skillChips.forEach(c => c.classList.toggle('active', val && c.dataset.topic === val));
     });
   }
 
