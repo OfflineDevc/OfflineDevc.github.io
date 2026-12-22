@@ -1399,9 +1399,9 @@ blockquote p:last-child {
 }
 
 .platform-tabs-inline {
-  max-width: 1160px;
+  max-width: 1248px;
   margin: 0 auto;
-  padding: 28px 24px 0;
+  padding: 36px 24px 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
