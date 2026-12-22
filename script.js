@@ -197,8 +197,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Subtle idle horizontal sweep highlight
         const sweepDist = Math.abs(n.ox - sweepX);
-        if (sweepDist < 120) {
-          energy = Math.max(energy, (1 - sweepDist / 120) * 0.25);
+        if (sweepDist < 170) {
+          const sweepNorm = 1 - sweepDist / 170;
+          energy = Math.max(energy, sweepNorm * 0.55);
+          if (!pActive && sweepDist < 95) {
+            activeNodes.push({ n, norm: (1 - sweepDist / 95) * 0.75 });
+          }
         }
 
         // Cursor field: smooth radial push + node activation
@@ -271,10 +275,11 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         const e = n._energy;
-        const r = 1.05 + e * 1.1;
-        const isLit = e > 0.35;
+        const r = 1.25 + e * 1.3;
+        const isLit = e > 0.28;
         const color = isLit ? accentRgb : baseRgb;
-        const alpha = 0.08 + e * 0.42;
+        const baseAlpha = dark ? 0.20 : 0.18;
+        const alpha = Math.min(0.75, baseAlpha + e * 0.52);
 
         ctx.fillStyle = `rgba(${color}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
