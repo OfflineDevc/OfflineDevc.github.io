@@ -1507,12 +1507,14 @@ blockquote p:last-child {
 
 /* ── 8. UX ENHANCEMENTS: SEARCH, PROGRESS BAR, BACK-TO-TOP, LIGHTBOX ─────── */
 .platform-tabs-inline {
+  display: block;
   max-width: 1248px;
   margin: 0 auto;
   padding: 36px 24px 0;
 }
 
 .archive-toolbar-box {
+  width: 100%;
   background-color: transparent;
   border: none;
   padding: 0;
@@ -1522,6 +1524,7 @@ blockquote p:last-child {
 }
 
 .archive-toolbar-top {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
