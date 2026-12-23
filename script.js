@@ -345,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'race-condition': ['race-condition', 'toctou', 'turbo-intruder'],
     'business-logic': ['business-logic', 'workflow', 'arbitrage', 'mass-assignment', 'sspp'],
     'rce': ['rce', 'file-upload', 'polyglot', 'os-cmd', 'bof', 'jenkins', 'printspoofer'],
+    'ssrf': ['ssrf', 'open-redirect', 'whitelist-bypass', 'xxe', 'path-traversal', 'lfi'],
     'ad': ['ad', 'bloodhound', 'kerberoast'],
     'wordpress': ['wordpress', 'wpscan'],
     'tunnel': ['tunnel', 'pivot', 'chisel', 'docker']
@@ -749,7 +750,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'arbitrage': 'Arbitrage', 'mass-assignment': 'Mass Assignment', 'api': 'API',
     'sspp': 'SSPP', 'toctou': 'TOCTOU', 'turbo-intruder': 'Turbo Intruder',
     'oracle': 'Oracle SQL', 'oast': 'OAST', 'nosql': 'NoSQL', 'mongodb': 'MongoDB',
-    'os-cmd': 'OS Cmd Inj', 'rce': 'RCE', 'polyglot': 'Polyglot'
+    'os-cmd': 'OS Cmd Inj', 'rce': 'RCE', 'polyglot': 'Polyglot',
+    'ssrf': 'SSRF', 'open-redirect': 'Open Redirect', 'whitelist-bypass': 'URL Bypass',
+    'xxe': 'Blind XXE', 'path-traversal': 'Path Traversal', 'lfi': 'File Read'
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -20,7 +20,7 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Internal** | THM | Linux (Ubuntu) | Hard | WordPress WPScan, Docker Container Pivot, Jenkins Hydra HTTP-POST, SSH Tunnel |
 | **Retro** | THM | Windows (Server 2016) | Hard | WordPress Credential Leak, Theme 404.php RCE, JuicyPotato Token Impersonation |
 
-### PortSwigger Web Security Academy (16 Labs — 1 Apprentice · 14 Practitioner · 1 Expert)
+### PortSwigger Web Security Academy (20 Labs — 1 Apprentice · 17 Practitioner · 2 Expert)
 
 | Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
@@ -40,6 +40,10 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Lab 14: Blind OS Command Injection (OOB)** | Injection | Practitioner | `nslookup` Command Substitution DNS Exfiltration via Collaborator |
 | **Lab 15: Polyglot Web Shell Upload** | File Upload / RCE | Practitioner | `exiftool` JPEG EXIF Comment PHP Injection (`/files/avatars/shell.php`) |
 | **Lab 16: Web Shell Upload (Race Condition)** | File Upload / RCE | Expert | Upload-First/Validate-Later Race Window (`POST` vs 9 Parallel `GET`s) |
+| **Lab 17: SSRF via Open Redirection** | SSRF | Practitioner | `stockApi` + `/product/nextProduct?path=` Redirect Chain to Internal Admin |
+| **Lab 18: SSRF with Whitelist Filter** | SSRF | Expert | URL Parsing Discrepancy (`localhost%2523@stock.weliketoshop.net`) Bypass |
+| **Lab 19: Blind XXE via External DTD** | XXE Injection | Practitioner | Malicious External DTD Parameter Entity OOB Exfiltration (`/etc/hostname`) |
+| **Lab 20: Path Traversal (Start of Path)** | Path Traversal | Practitioner | Prefix-Only `/var/www/images/` Bypass via `../../../etc/passwd` |
 
 ## Author Profiles
 

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lab 18: SSRF with Whitelist-Based Input Filter — PortSwigger Writeup | Kun Poonkasetvatana</title>
+  <meta name="description" content="Bypassing the stock.weliketoshop.net whitelist via URL parsing discrepancy (localhost%2523@stock.weliketoshop.net) to delete carlos on localhost/admin." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Lab 18: SSRF with Whitelist-Based Input Filter — PortSwigger Writeup" />
+  <meta property="og:description" content="Bypassing the stock.weliketoshop.net whitelist via URL parsing discrepancy (localhost%2523@stock.weliketoshop.net) to delete carlos on localhost/admin." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316191E'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='28' font-weight='bold' fill='%234ADE80'%3E%3E_%3C/text%3E%3C/svg%3E" />
+  <!-- Immediate Theme Application (Prevents FOUT) -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme) {
+          document.documentElement.setAttribute('data-theme', theme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css?v=6.5"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="writeup-page">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-badge">&gt;</span> Kun Poonkasetvatana
+        <span class="logo-handle">(@OfflineDevc)</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html" class="nav-link-item">Home</a>
+        <a href="../index.html#writeups" class="nav-link-item">THM</a>
+        <a href="../index.html#portswigger" class="nav-link-item active">PortSwigger</a>
+        <a href="../index.html#about" class="nav-link-item">About</a>
+
+        <!-- Theme Toggle Button -->
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="nav-social-pills">
+          <a href="https://tryhackme.com/p/Distowel" target="_blank" rel="noopener" class="pill-social" title="TryHackMe Profile">THM</a>
+          <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank" rel="noopener" class="pill-social" title="HackTheBox Profile">HTB</a>
+          <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank" rel="noopener" class="pill-social" title="LinkedIn Profile">IN</a>
+          <a href="https://github.com/OfflineDevc" target="_blank" rel="noopener" class="pill-social" title="GitHub Profile">GH</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- WRITEUP HERO HEADER -->
+  <header class="writeup-hero">
+    <div class="writeup-hero-inner">
+      <div class="hero-top-meta">
+        <a href="../index.html#portswigger" class="back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          All PortSwigger Labs
+        </a>
+        <div class="author-hero-pill">
+          <span class="author-live-dot"></span>
+          <span>Author: <strong>Kun Poonkasetvatana</strong> (@OfflineDevc) · Published: 23 Dec 2026</span>
+        </div>
+      </div>
+
+      <div class="hero-main-row">
+        <div class="hero-title-group">
+          <span class="room-platform-badge">PORTSWIGGER WEB SECURITY ACADEMY</span>
+          <h1 class="writeup-title">Lab 18: SSRF with Whitelist-Based Input Filter</h1>
+          <p class="writeup-room-desc">Bypassing the stock.weliketoshop.net whitelist via URL parsing discrepancy (localhost%2523@stock.weliketoshop.net) to delete carlos on localhost/admin.</p>
+        </div>
+
+        <div class="writeup-badges">
+          <span class="badge diff-hard">Expert</span>
+          <span class="badge badge-os">SSRF, XXE & Traversal</span>
+          <span class="badge badge-platform">PortSwigger</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SIDEBAR TOGGLE BAR -->
+  <div class="mobile-sidebar-bar">
+    <button class="mobile-sidebar-toggle" id="sidebarToggle" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <span>Browse PortSwigger Labs</span>
+    </button>
+    <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">Lab 18 (SSRF, XXE & Traversal)</span>
+  </div>
+
+  <!-- BACKDROP OVERLAY FOR MOBILE SIDEBAR -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN THREE-COLUMN LAYOUT -->
+  <div class="writeup-layout">
+    <aside class="writeup-sidebar" id="sidebar">
+  <div class="sidebar-author-box">
+    <div class="sidebar-author-name">Kun Poonkasetvatana</div>
+    <div class="sidebar-author-meta">
+      <span class="author-badge-tag">@OfflineDevc</span>
+      <span class="author-badge-thm">PortSwigger Labs</span>
+    </div>
+  </div>
+  <div class="sidebar-header">
+    <span>PORTSWIGGER LABS</span>
+    <span>20 LABS</span>
+  </div>
+  <nav class="sidebar-menu">
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-easy"></span><span>APPRENTICE</span></div>
+        <span class="badge diff-easy">1 LAB</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab01-idor.html" class="sidebar-link" title="Lab 01: Insecure Direct Object References (IDOR)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insecure Direct Object References (IDOR)</span>
+            <span class="sidebar-os-badge">Lab 01</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-medium"></span><span>PRACTITIONER</span></div>
+        <span class="badge diff-medium">17 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab02-multi-step-access-control.html" class="sidebar-link" title="Lab 02: Multi-Step Process with No Access Control">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Step Process with No Access Control</span>
+            <span class="sidebar-os-badge">Lab 02</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab03-2fa-broken-logic.html" class="sidebar-link" title="Lab 03: 2FA Broken Logic">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">2FA Broken Logic</span>
+            <span class="sidebar-os-badge">Lab 03</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab04-password-reset-poisoning.html" class="sidebar-link" title="Lab 04: Password Reset Poisoning via Middleware">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Password Reset Poisoning via Middleware</span>
+            <span class="sidebar-os-badge">Lab 04</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab05-insufficient-workflow-validation.html" class="sidebar-link" title="Lab 05: Insufficient Workflow Validation">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Insufficient Workflow Validation</span>
+            <span class="sidebar-os-badge">Lab 05</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab06-infinite-money-logic-flow.html" class="sidebar-link" title="Lab 06: Infinite Money Logic Flaw">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Infinite Money Logic Flaw</span>
+            <span class="sidebar-os-badge">Lab 06</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab07-mass-assignment.html" class="sidebar-link" title="Lab 07: Exploiting a Mass Assignment Vulnerability">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Exploiting a Mass Assignment Vulnerability</span>
+            <span class="sidebar-os-badge">Lab 07</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab08-sspp-query-string.html" class="sidebar-link" title="Lab 08: Server-Side Parameter Pollution in Query String">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Server-Side Parameter Pollution in Query String</span>
+            <span class="sidebar-os-badge">Lab 08</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab09-multi-endpoint-race-conditions.html" class="sidebar-link" title="Lab 09: Multi-Endpoint Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Multi-Endpoint Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 09</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab10-rate-limit-race-conditions.html" class="sidebar-link" title="Lab 10: Bypassing Rate Limits via Race Conditions">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Bypassing Rate Limits via Race Conditions</span>
+            <span class="sidebar-os-badge">Lab 10</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab11-blind-sqli-conditional-errors.html" class="sidebar-link" title="Lab 11: Blind SQL Injection with Conditional Errors">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with Conditional Errors</span>
+            <span class="sidebar-os-badge">Lab 11</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab12-blind-sqli-oob.html" class="sidebar-link" title="Lab 12: Blind SQL Injection with OOB Exfiltration">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind SQL Injection with OOB Exfiltration</span>
+            <span class="sidebar-os-badge">Lab 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab13-nosql-operator-injection.html" class="sidebar-link" title="Lab 13: NoSQL Operator Injection (Unknown Fields)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">NoSQL Operator Injection (Unknown Fields)</span>
+            <span class="sidebar-os-badge">Lab 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab14-blind-os-command-injection-oob.html" class="sidebar-link" title="Lab 14: Blind OS Command Injection (OOB Exfiltration)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind OS Command Injection (OOB Exfiltration)</span>
+            <span class="sidebar-os-badge">Lab 14</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab15-polyglot-webshell-upload.html" class="sidebar-link" title="Lab 15: RCE via Polyglot Web Shell Upload">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">RCE via Polyglot Web Shell Upload</span>
+            <span class="sidebar-os-badge">Lab 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab17-ssrf-open-redirect.html" class="sidebar-link" title="Lab 17: SSRF with Filter Bypass via Open Redirection">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">SSRF with Filter Bypass via Open Redirection</span>
+            <span class="sidebar-os-badge">Lab 17</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab19-blind-xxe-external-dtd.html" class="sidebar-link" title="Lab 19: Blind XXE via Malicious External DTD">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Blind XXE via Malicious External DTD</span>
+            <span class="sidebar-os-badge">Lab 19</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="portswigger-lab20-path-traversal-start-of-path.html" class="sidebar-link" title="Lab 20: Path Traversal (Validation of Start of Path)">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Path Traversal (Validation of Start of Path)</span>
+            <span class="sidebar-os-badge">Lab 20</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-header">
+        <div class="group-left"><span class="diff-indicator dot-hard"></span><span>EXPERT</span></div>
+        <span class="badge diff-hard">2 LABS</span>
+      </div>
+      <ul class="sidebar-list">
+        <li class="sidebar-item">
+          <a href="portswigger-lab16-webshell-race-condition.html" class="sidebar-link" title="Lab 16: Web Shell Upload via Race Condition">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">Web Shell Upload via Race Condition</span>
+            <span class="sidebar-os-badge">Lab 16</span>
+          </a>
+        </li>
+        <li class="sidebar-item active">
+          <a href="portswigger-lab18-ssrf-whitelist-filter.html" class="sidebar-link" title="Lab 18: SSRF with Whitelist-Based Input Filter">
+            <span class="sidebar-item-bullet"></span>
+            <span class="sidebar-item-title">SSRF with Whitelist-Based Input Filter</span>
+            <span class="sidebar-os-badge">Lab 18</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-light);">
+    <a href="../index.html#portswigger" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back to Portfolio Grid</span>
+    </a>
+  </div>
+</aside>
+
+    <main class="writeup-main">
+      <article class="writeup-content">
+<h2 id="1-executive-summary-amp-lab-overview">1. Executive Summary &amp; Lab Overview</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Lab Title</strong></td>
+<td style="text-align: left;">SSRF with Whitelist-Based Input Filter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Platform</strong></td>
+<td style="text-align: left;">PortSwigger Web Security Academy</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vulnerability Category</strong></td>
+<td style="text-align: left;">Server-Side Request Forgery (OWASP A10:2021)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CWE</strong></td>
+<td style="text-align: left;">CWE-918 (Server-Side Request Forgery) / CWE-20 (URL Parsing Discrepancy)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Difficulty</strong></td>
+<td style="text-align: left;">Expert</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Target Endpoint</strong></td>
+<td style="text-align: left;"><code>POST /product/stock</code> (<code>stockApi</code> parameter)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Root Cause</strong></td>
+<td style="text-align: left;">URL parsing discrepancy between the whitelist validator (<code>stock.weliketoshop.net</code>) and the backend HTTP client allows <code>localhost%23@stock.weliketoshop.net</code> bypass</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Primary Tools</strong></td>
+<td style="text-align: left;">Burp Suite (Proxy, Repeater, Intruder)</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Evidence 1 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261218133822.png" /></p>
+<h3 id="attack-chain-summary">Attack Chain Summary</h3>
+<ol>
+<li><strong>Whitelist Discovery</strong>: Intercepted <code>POST /product/stock</code> and tested <code>stockApi=http://localhost/admin</code>; the server rejected it, enforcing a whitelist requiring <code>stock.weliketoshop.net</code>.</li>
+<li><strong>URL Parsing Bypass Fuzzing</strong>: Used Burp Intruder with URL validation bypass payloads to probe discrepancies between the validator and the HTTP client.</li>
+<li><strong>Bypass Payload Identification</strong>: Discovered that <code>http://localhost%23@stock.weliketoshop.net/admin</code> (with double-encoded <code>#</code> as <code>%2523</code>) satisfied the whitelist check while directing the backend HTTP client to <code>localhost/admin</code>.</li>
+<li><strong>Internal Admin Action</strong>: Appended <code>/delete?username=carlos</code> (URL-encoded) to execute the administrative deletion on <code>localhost</code>, returning <code>302 Found</code> and confirming SSRF compromise.</li>
+</ol>
+<hr />
+<h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
+<p><strong>Whitelist-based SSRF filters</strong> restrict outbound URLs to specific trusted hostnames (e.g., <code>stock.weliketoshop.net</code>). However, when the <strong>URL validator</strong> and the <strong>underlying HTTP client</strong> parse RFC 3986 URI components differently—especially around <code>@</code> (userinfo credentials), <code>#</code> (fragment), and double URL decoding—an attacker can craft a URL that passes validation while connecting to <code>localhost</code>.</p>
+<h3 id="technical-mechanism">Technical Mechanism</h3>
+<ol>
+<li><strong>Credential Delimiter (<code>@</code>)</strong>: In <code>http://localhost#@stock.weliketoshop.net</code>, one parser may treat <code>stock.weliketoshop.net</code> as the host while another treats <code>localhost</code> as the host and <code>#@stock.weliketoshop.net</code> as a fragment.</li>
+<li><strong>Double URL Encoding (<code>%2523</code>)</strong>: If the validator checks the raw or single-decoded string (seeing <code>@stock.weliketoshop.net</code> as the host) and the HTTP client decodes <code>%2523</code> to <code>#</code> before connecting, the request resolves to <code>http://localhost</code>.</li>
+</ol>
+<hr />
+<h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
+<h3 id="31-identifying-the-whitelist-filter-on-stockapi">3.1 Identifying the Whitelist Filter on <code>stockApi</code></h3>
+<p>Upon accessing the target web server, we intercepted <code>POST /product/stock</code> to inspect how the <code>stockApi</code> parameter fetches stock data.</p>
+<p><img alt="Evidence 2 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223154714.png" /></p>
+<p><img alt="Evidence 3 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223154806.png" /></p>
+<pre><code class="language-http">POST /product/stock HTTP/2
+Host: &lt;TARGET_HOST&gt;
+Cookie: session=&lt;SESSION_TOKEN&gt;
+Content-Type: application/x-www-form-urlencoded
+
+stockApi=http%3A%2F%2Fstock.weliketoshop.net%3A8080%2Fproduct%2Fstock%2Fcheck%3FproductId%3D2%26storeId%3D1
+</code></pre>
+<p>Testing <code>stockApi=http://localhost/admin</code> returned an error stating the external stock check host must be <code>stock.weliketoshop.net</code>, confirming a whitelist-based filter.</p>
+<p><img alt="Evidence 4 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223155016.png" /></p>
+<h3 id="32-fuzzing-url-validation-bypasses-via-burp-intruder">3.2 Fuzzing URL Validation Bypasses via Burp Intruder</h3>
+<p>To identify parsing inconsistencies between the whitelist validator and the backend HTTP client, we tested URL validation bypass combinations in <strong>Burp Intruder</strong>.</p>
+<p><img alt="Evidence 5 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161013.png" /></p>
+<p><img alt="Evidence 6 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161023.png" /></p>
+<p>Burp Intruder surfaced a valid bypass combining <code>@</code> and double-encoded <code>#</code> (<code>%2523</code>):</p>
+<p><img alt="Evidence 7 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161105.png" /></p>
+<pre><code class="language-http">stockApi=http%3A%2F%2Flocalhost%2523%40stock%2Eweliketoshop%2Enet%2Fadmin
+</code></pre>
+<p>Submitting this payload returned the internal <code>/admin</code> panel, confirming access to <code>localhost</code>.</p>
+<p><img alt="Evidence 8 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161203.png" /></p>
+<h3 id="33-deleting-carlos-via-internal-admin-endpoint">3.3 Deleting <code>carlos</code> via Internal Admin Endpoint</h3>
+<p>Inspecting the admin panel revealed the user-deletion endpoint <code>/admin/delete?username=carlos</code>.</p>
+<p><img alt="Evidence 9 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161231.png" /></p>
+<p>We adapted our bypass payload with URL-encoded query parameters and sent the final request in Burp Repeater:</p>
+<pre><code class="language-http">POST /product/stock HTTP/2
+Host: &lt;TARGET_HOST&gt;
+Cookie: session=&lt;SESSION_TOKEN&gt;
+Content-Type: application/x-www-form-urlencoded
+
+stockApi=http%3A%2F%2Flocalhost%2523%40stock%2Eweliketoshop%2Enet%2Fadmin/delete%3fusername%3dcarlos
+</code></pre>
+<p>The server responded with <code>302 Found</code>, confirming that <code>carlos</code> was deleted via the bypassed SSRF filter.</p>
+<p><img alt="Evidence 10 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161515.png" /></p>
+<p><img alt="Evidence 11 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161541.png" /></p>
+<hr />
+<h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
+<ul>
+<li><strong>Localhost Admin Takeover</strong>: Attackers bypass whitelist controls to access unauthenticated administrative interfaces bound to <code>127.0.0.1</code> / <code>localhost</code>.</li>
+<li><strong>False Sense of Security</strong>: Whitelist filters give developers confidence while subtle parser inconsistencies leave internal services exposed.</li>
+<li><strong>Internal Service &amp; Metadata Exposure</strong>: Can be adapted to query cloud instance metadata or internal microservices.</li>
+</ul>
+<hr />
+<h2 id="5-remediation-amp-security-controls">5. Remediation &amp; Security Controls</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vulnerability</th>
+<th style="text-align: left;">Impact</th>
+<th style="text-align: left;">Recommended Remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>URL Parsing Discrepancy in <code>stockApi</code> Whitelist</strong></td>
+<td style="text-align: left;">Double-encoded <code>#</code> (<code>%2523</code>) and <code>@</code> bypass host validation to reach <code>localhost/admin</code>.</td>
+<td style="text-align: left;">Parse URLs once using the exact same strict parser used by the HTTP client, reject URLs containing userinfo (<code>@</code>) or fragments (<code>#</code>), and validate the resolved IP address prior to connecting.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Unauthenticated Localhost Admin Panel</strong></td>
+<td style="text-align: left;">Any SSRF hitting <code>localhost</code> gains full administrative control.</td>
+<td style="text-align: left;">Enforce authentication and authorization on <code>/admin</code> even for loopback connections.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-tools-used">6. Tools Used</h2>
+<ul>
+<li><strong>Burp Suite (Proxy, Repeater &amp; Intruder)</strong>: Fuzzing URL whitelist bypasses and executing the final <code>localhost%23@stock.weliketoshop.net</code> SSRF payload.</li>
+</ul>
+      </article>
+
+      <!-- PREV / NEXT NAVIGATION -->
+      
+    <nav class="writeup-pagination">
+      <a href="portswigger-lab17-ssrf-open-redirect.html" class="pagination-card">
+        <span class="pagination-sub">← PREVIOUS LAB</span>
+        <span class="pagination-title">Lab 17: SSRF with Filter Bypass via Open Redirection</span>
+        <div class="pagination-badges-row">
+          <span class="pagination-badge">Practitioner</span>
+          <span class="pagination-badge">SSRF, XXE & Traversal</span>
+        </div>
+      </a>
+      <a href="portswigger-lab19-blind-xxe-external-dtd.html" class="pagination-card" style="text-align: right;">
+        <span class="pagination-sub">NEXT LAB →</span>
+        <span class="pagination-title">Lab 19: Blind XXE via Malicious External DTD</span>
+        <div class="pagination-badges-row" style="justify-content: flex-end;">
+          <span class="pagination-badge">Practitioner</span>
+          <span class="pagination-badge">SSRF, XXE & Traversal</span>
+        </div>
+      </a>
+    </nav>
+    
+    </main>
+
+    <aside class="toc-sidebar">
+  <div class="toc-title">ON THIS PAGE</div>
+  <ul class="toc-menu">
+    <li><a href="#1-executive-summary-amp-lab-overview" class="toc-link">1. Executive Summary &amp; Lab Overview</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#attack-chain-summary" class="toc-link">Attack Chain Summary</a></li>
+    <li><a href="#2-vulnerability-background" class="toc-link">2. Vulnerability Background</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#technical-mechanism" class="toc-link">Technical Mechanism</a></li>
+    <li><a href="#3-exploitation-walkthrough" class="toc-link">3. Exploitation Walkthrough</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#31-identifying-the-whitelist-filter-on-stockapi" class="toc-link">3.1 Identifying the Whitelist Filter on stockApi</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#32-fuzzing-url-validation-bypasses-via-burp-intruder" class="toc-link">3.2 Fuzzing URL Validation Bypasses via Burp Intruder</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#33-deleting-carlos-via-internal-admin-endpoint" class="toc-link">3.3 Deleting carlos via Internal Admin Endpoint</a></li>
+    <li><a href="#4-business-impact-amp-risk-assessment" class="toc-link">4. Business Impact &amp; Risk Assessment</a></li>
+    <li><a href="#5-remediation-amp-security-controls" class="toc-link">5. Remediation &amp; Security Controls</a></li>
+    <li><a href="#6-tools-used" class="toc-link">6. Tools Used</a></li>
+  </ul>
+</aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p style="font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Security Research &amp; Writeups Archive</p>
+      <p class="footer-copy">Built with classic minimalist design by <a href="https://github.com/OfflineDevc" target="_blank">OfflineDevc</a> ·
+         <a href="https://tryhackme.com/p/Distowel" target="_blank">TryHackMe</a> ·
+         <a href="https://profile.hackthebox.com/profile/01a11ceb-de8c-7382-a00c-8fab28836ef1" target="_blank">HackTheBox</a> ·
+         <a href="https://www.linkedin.com/in/kun-poonkasetvatana-4b6317326/" target="_blank">LinkedIn</a></p>
+    </div>
+  </footer>
+
+  <script src="../script.js?v=6.5"></script>
+</body>
+</html>

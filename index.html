@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kun Poonkasetvatana (@OfflineDevc) — Offensive Security & Technical Writeups Archive</title>
-  <meta name="description" content="Offensive security research, TryHackMe walkthroughs (11 machines), and PortSwigger Web Security Academy writeups (16 labs) by Kun Poonkasetvatana (@OfflineDevc)." />
+  <meta name="description" content="Offensive security research, TryHackMe walkthroughs (11 machines), and PortSwigger Web Security Academy writeups (20 labs) by Kun Poonkasetvatana (@OfflineDevc)." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://OfflineDevc.github.io/" />
   <meta property="og:title" content="Kun Poonkasetvatana (@OfflineDevc) — Security Research & Writeups Archive" />
-  <meta property="og:description" content="27 technical penetration testing writeups across TryHackMe (11) and PortSwigger Web Security Academy (16)." />
+  <meta property="og:description" content="31 technical penetration testing writeups across TryHackMe (11) and PortSwigger Web Security Academy (20)." />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316191E'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='28' font-weight='bold' fill='%234ADE80'%3E%3E_%3C/text%3E%3C/svg%3E" />
   <!-- Immediate Theme Application (Prevents FOUT) -->
@@ -24,7 +24,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6.9" />
+  <link rel="stylesheet" href="style.css?v=7.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -108,11 +108,11 @@
       <!-- Bento Stats -->
       <div class="stats-row">
         <div class="stat-box">
-          <span class="stat-num">27</span>
+          <span class="stat-num">31</span>
           <span class="stat-label">Published Walkthroughs</span>
         </div>
         <a href="#portswigger" class="stat-box stat-box-link" data-jump-platform="portswigger">
-          <span class="stat-num">16</span>
+          <span class="stat-num">20</span>
           <span class="stat-label stat-label-with-icon">
             <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M7.5 14h9"/></svg>
             PortSwigger Labs →
@@ -138,14 +138,14 @@
     <div class="archive-toolbar-box">
       <div class="archive-toolbar-top">
         <div class="platform-tabs-group" role="tablist" aria-label="Filter writeups by platform">
-          <button class="filter-btn platform-tab-btn active" type="button" data-platform="all">All Platforms (27)</button>
+          <button class="filter-btn platform-tab-btn active" type="button" data-platform="all">All Platforms (31)</button>
           <button class="filter-btn platform-tab-btn" type="button" data-platform="thm">
             <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.705 0C7.54 0 4.908 2.13 4.173 5.047A4.226 4.226 0 0 0 0 9.248a4.226 4.226 0 0 0 4.226 4.226h6.479A4.226 4.226 0 0 0 14.93 9.248a4.21 4.21 0 0 0-1.733-3.4C12.95 2.56 11.937 0 10.705 0zm0 1.588c.983 0 1.869.924 2.388 2.44a4.19 4.19 0 0 0-2.388-.744 4.19 4.19 0 0 0-2.387.744c.518-1.516 1.404-2.44 2.387-2.44zM19.774 10.526a4.226 4.226 0 0 0-4.226 4.226 4.226 4.226 0 0 0 4.226 4.226A4.226 4.226 0 0 0 24 14.752a4.226 4.226 0 0 0-4.226-4.226z"/></svg>
             TryHackMe (11)
           </button>
           <button class="filter-btn platform-tab-btn" type="button" data-platform="portswigger">
             <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M7.5 14h9"/></svg>
-            PortSwigger Academy (16)
+            PortSwigger Academy (20)
           </button>
         </div>
 
@@ -178,6 +178,7 @@
         <button type="button" class="skill-chip" data-topic="race-condition">Race Conditions</button>
         <button type="button" class="skill-chip" data-topic="business-logic">Business Logic</button>
         <button type="button" class="skill-chip" data-topic="rce">RCE &amp; File Upload</button>
+        <button type="button" class="skill-chip" data-topic="ssrf">SSRF, XXE &amp; Traversal</button>
         <button type="button" class="skill-chip" data-topic="ad">Active Directory</button>
         <button type="button" class="skill-chip" data-topic="wordpress">WordPress</button>
         <button type="button" class="skill-chip" data-topic="tunnel">Pivoting &amp; Tunnels</button>
@@ -375,18 +376,18 @@
         <div>
           <span class="section-platform-pill">
             <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M7.5 14h9"/></svg>
-            PortSwigger Web Security Academy · 16 Labs
+            PortSwigger Web Security Academy · 20 Labs
           </span>
-          <h2 class="section-title">PortSwigger Web Security Academy (16 Labs)</h2>
-          <p class="section-sub">16 Labs Completed — Apprentice (1) · Practitioner (14) · Expert (1) · Executive Summary → Vulnerability Background → Exploitation → Remediation.</p>
+          <h2 class="section-title">PortSwigger Web Security Academy (20 Labs)</h2>
+          <p class="section-sub">20 Labs Completed — Apprentice (1) · Practitioner (17) · Expert (2) · Executive Summary → Vulnerability Background → Exploitation → Remediation.</p>
         </div>
 
         <!-- Filter Buttons -->
         <div class="filter-row">
-          <button class="filter-btn active" data-filter="all">All (16)</button>
+          <button class="filter-btn active" data-filter="all">All (20)</button>
           <button class="filter-btn" data-filter="apprentice">Apprentice (1)</button>
-          <button class="filter-btn" data-filter="practitioner">Practitioner (14)</button>
-          <button class="filter-btn" data-filter="expert">Expert (1)</button>
+          <button class="filter-btn" data-filter="practitioner">Practitioner (17)</button>
+          <button class="filter-btn" data-filter="expert">Expert (2)</button>
         </div>
       </div>
 
@@ -617,6 +618,62 @@
           </div>
         </div>
 
+        <!-- Lab 17 -->
+        <div class="writeup-card" data-tags="practitioner ssrf open-redirect portswigger">
+          <div class="card-top-meta">
+            <span class="badge diff-medium">Practitioner</span>
+            <span class="badge badge-os">SSRF</span>
+          </div>
+          <h3 class="card-title">Lab 17: SSRF with Filter Bypass via Open Redirection</h3>
+          <p class="card-summary">Chaining stockApi with an open redirect on /product/nextProduct?path= → reaching internal http://192.168.0.12:8080/admin → deleting user carlos via internal endpoint.</p>
+          <div class="card-footer">
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · Lab 17</span>
+            <a href="writeups/portswigger-lab17-ssrf-open-redirect.html" class="card-link">Read Walkthrough →</a>
+          </div>
+        </div>
+
+        <!-- Lab 18 -->
+        <div class="writeup-card" data-tags="expert ssrf whitelist-bypass portswigger">
+          <div class="card-top-meta">
+            <span class="badge diff-hard">Expert</span>
+            <span class="badge badge-os">SSRF</span>
+          </div>
+          <h3 class="card-title">Lab 18: SSRF with Whitelist-Based Input Filter</h3>
+          <p class="card-summary">Bypassing stock.weliketoshop.net whitelist via URL parsing discrepancy (localhost%2523@stock.weliketoshop.net) → accessing localhost/admin and deleting user carlos.</p>
+          <div class="card-footer">
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · Lab 18</span>
+            <a href="writeups/portswigger-lab18-ssrf-whitelist-filter.html" class="card-link">Read Walkthrough →</a>
+          </div>
+        </div>
+
+        <!-- Lab 19 -->
+        <div class="writeup-card" data-tags="practitioner xxe oast portswigger">
+          <div class="card-top-meta">
+            <span class="badge diff-medium">Practitioner</span>
+            <span class="badge badge-os">Blind XXE</span>
+          </div>
+          <h3 class="card-title">Lab 19: Blind XXE via Malicious External DTD</h3>
+          <p class="card-summary">Hosting parameter-entity malicious.dtd on exploit server → injecting external DOCTYPE into POST /product/stock XML → exfiltrating /etc/hostname via HTTPS access logs.</p>
+          <div class="card-footer">
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · Lab 19</span>
+            <a href="writeups/portswigger-lab19-blind-xxe-external-dtd.html" class="card-link">Read Walkthrough →</a>
+          </div>
+        </div>
+
+        <!-- Lab 20 -->
+        <div class="writeup-card" data-tags="practitioner path-traversal lfi portswigger">
+          <div class="card-top-meta">
+            <span class="badge diff-medium">Practitioner</span>
+            <span class="badge badge-os">Path Traversal</span>
+          </div>
+          <h3 class="card-title">Lab 20: Path Traversal (Validation of Start of Path)</h3>
+          <p class="card-summary">Identifying full-path filename parameter on GET /image → bypassing prefix-only /var/www/images/ validation with ../../../etc/passwd to read local system accounts.</p>
+          <div class="card-footer">
+            <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">PortSwigger · Lab 20</span>
+            <a href="writeups/portswigger-lab20-path-traversal-start-of-path.html" class="card-link">Read Walkthrough →</a>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
@@ -632,6 +689,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=6.9"></script>
+  <script src="script.js?v=7.0"></script>
 </body>
 </html>
