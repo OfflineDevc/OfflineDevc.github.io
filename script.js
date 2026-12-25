@@ -346,6 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'business-logic': ['business-logic', 'workflow', 'arbitrage', 'mass-assignment', 'sspp'],
     'rce': ['rce', 'file-upload', 'polyglot', 'os-cmd', 'bof', 'jenkins', 'printspoofer'],
     'ssrf': ['ssrf', 'open-redirect', 'whitelist-bypass', 'xxe', 'path-traversal', 'lfi'],
+    'jwt': ['jwt', 'jwks', 'oauth', 'xss', 'dom-xss', 'postmessage', 'csrf', 'cors'],
     'ad': ['ad', 'bloodhound', 'kerberoast'],
     'wordpress': ['wordpress', 'wpscan'],
     'tunnel': ['tunnel', 'pivot', 'chisel', 'docker']
@@ -752,7 +753,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'oracle': 'Oracle SQL', 'oast': 'OAST', 'nosql': 'NoSQL', 'mongodb': 'MongoDB',
     'os-cmd': 'OS Cmd Inj', 'rce': 'RCE', 'polyglot': 'Polyglot',
     'ssrf': 'SSRF', 'open-redirect': 'Open Redirect', 'whitelist-bypass': 'URL Bypass',
-    'xxe': 'Blind XXE', 'path-traversal': 'Path Traversal', 'lfi': 'File Read'
+    'xxe': 'Blind XXE', 'path-traversal': 'Path Traversal', 'lfi': 'File Read',
+    'jwt': 'JWT', 'jwks': 'JWKS', 'oauth': 'OAuth 2.0', 'xss': 'Stored XSS',
+    'csrf': 'CSRF Bypass', 'dom-xss': 'DOM XSS', 'postmessage': 'postMessage', 'cors': 'CORS'
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

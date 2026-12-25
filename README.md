@@ -20,7 +20,7 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Internal** | THM | Linux (Ubuntu) | Hard | WordPress WPScan, Docker Container Pivot, Jenkins Hydra HTTP-POST, SSH Tunnel |
 | **Retro** | THM | Windows (Server 2016) | Hard | WordPress Credential Leak, Theme 404.php RCE, JuicyPotato Token Impersonation |
 
-### PortSwigger Web Security Academy (20 Labs — 1 Apprentice · 17 Practitioner · 2 Expert)
+### PortSwigger Web Security Academy (25 Labs — 2 Apprentice · 20 Practitioner · 3 Expert)
 
 | Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
@@ -44,6 +44,11 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Lab 18: SSRF with Whitelist Filter** | SSRF | Expert | URL Parsing Discrepancy (`localhost%2523@stock.weliketoshop.net`) Bypass |
 | **Lab 19: Blind XXE via External DTD** | XXE Injection | Practitioner | Malicious External DTD Parameter Entity OOB Exfiltration (`/etc/hostname`) |
 | **Lab 20: Path Traversal (Start of Path)** | Path Traversal | Practitioner | Prefix-Only `/var/www/images/` Bypass via `../../../etc/passwd` |
+| **Lab 21: JWT Algorithm Confusion** | JWT Attacks | Expert | Exposed `/jwks.json` RSA Key → Forged `HS256` Admin Token |
+| **Lab 22: OAuth Token Theft via Open Redirect** | OAuth 2.0 | Practitioner | `redirect_uri` Traversal + `/post/next` → `#access_token` Theft & `/me` API Key |
+| **Lab 23: XSS to Bypass CSRF Defenses** | XSS / CSRF | Practitioner | Two-Stage `fetch()` Stored XSS Stealing CSRF Token for Email Takeover |
+| **Lab 24: DOM XSS (Web Messages + `JSON.parse`)** | DOM XSS | Practitioner | Unvalidated `postMessage` Listener + `javascript:print()` Sink |
+| **Lab 25: CORS Trusted `null` Origin** | CORS | Apprentice | Sandboxed `data:` `<iframe>` Sending `Origin: null` to `/accountDetails` |
 
 ## Author Profiles
 
