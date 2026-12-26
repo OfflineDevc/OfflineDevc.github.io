@@ -20,7 +20,7 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Internal** | THM | Linux (Ubuntu) | Hard | WordPress WPScan, Docker Container Pivot, Jenkins Hydra HTTP-POST, SSH Tunnel |
 | **Retro** | THM | Windows (Server 2016) | Hard | WordPress Credential Leak, Theme 404.php RCE, JuicyPotato Token Impersonation |
 
-### PortSwigger Web Security Academy (25 Labs — 2 Apprentice · 20 Practitioner · 3 Expert)
+### PortSwigger Web Security Academy (30 Labs — 2 Apprentice · 25 Practitioner · 3 Expert)
 
 | Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
@@ -49,6 +49,11 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Lab 23: XSS to Bypass CSRF Defenses** | XSS / CSRF | Practitioner | Two-Stage `fetch()` Stored XSS Stealing CSRF Token for Email Takeover |
 | **Lab 24: DOM XSS (Web Messages + `JSON.parse`)** | DOM XSS | Practitioner | Unvalidated `postMessage` Listener + `javascript:print()` Sink |
 | **Lab 25: CORS Trusted `null` Origin** | CORS | Apprentice | Sandboxed `data:` `<iframe>` Sending `Origin: null` to `/accountDetails` |
+| **Lab 26: Server-Side Prototype Pollution** | Prototype Pollution | Practitioner | `__proto__.isAdmin = true` on `/my-account/change-address` → `/admin` |
+| **Lab 27: HTTP Request Smuggling** | Request Smuggling | Practitioner | CL.TE Desync Smuggling `POST /post/comment` to Capture Admin Session |
+| **Lab 28: Web Cache Deception (Normalization)** | Cache Deception | Practitioner | `/resources/..%2fmy-account?hello` Origin Normalization → Cached API Key |
+| **Lab 29: Indirect Prompt Injection** | Web LLM Attacks | Practitioner | Poisoned Product Review Triggering `delete_account` on `carlos` |
+| **Lab 30: MCP Session ID Authentication** | MCP Security | Practitioner | Sequential `Mcp-Session-Id` Enumeration (`279692`) → Admin `delete_user` |
 
 ## Author Profiles
 

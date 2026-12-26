@@ -347,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'rce': ['rce', 'file-upload', 'polyglot', 'os-cmd', 'bof', 'jenkins', 'printspoofer'],
     'ssrf': ['ssrf', 'open-redirect', 'whitelist-bypass', 'xxe', 'path-traversal', 'lfi'],
     'jwt': ['jwt', 'jwks', 'oauth', 'xss', 'dom-xss', 'postmessage', 'csrf', 'cors'],
+    'ai-smuggling': ['prototype-pollution', 'nodejs', 'request-smuggling', 'cl-te', 'web-cache', 'normalization', 'prompt-injection', 'llm', 'mcp', 'json-rpc'],
     'ad': ['ad', 'bloodhound', 'kerberoast'],
     'wordpress': ['wordpress', 'wpscan'],
     'tunnel': ['tunnel', 'pivot', 'chisel', 'docker']
@@ -755,7 +756,12 @@ document.addEventListener('DOMContentLoaded', () => {
     'ssrf': 'SSRF', 'open-redirect': 'Open Redirect', 'whitelist-bypass': 'URL Bypass',
     'xxe': 'Blind XXE', 'path-traversal': 'Path Traversal', 'lfi': 'File Read',
     'jwt': 'JWT', 'jwks': 'JWKS', 'oauth': 'OAuth 2.0', 'xss': 'Stored XSS',
-    'csrf': 'CSRF Bypass', 'dom-xss': 'DOM XSS', 'postmessage': 'postMessage', 'cors': 'CORS'
+    'csrf': 'CSRF Bypass', 'dom-xss': 'DOM XSS', 'postmessage': 'postMessage', 'cors': 'CORS',
+    'prototype-pollution': 'Prototype Pollution', 'nodejs': 'Node.js',
+    'request-smuggling': 'Request Smuggling', 'cl-te': 'CL.TE',
+    'web-cache': 'Cache Deception', 'normalization': 'Path Norm',
+    'prompt-injection': 'Prompt Injection', 'llm': 'Web LLM',
+    'mcp': 'MCP', 'json-rpc': 'JSON-RPC'
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
