@@ -348,6 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'ssrf': ['ssrf', 'open-redirect', 'whitelist-bypass', 'xxe', 'path-traversal', 'lfi'],
     'jwt': ['jwt', 'jwks', 'oauth', 'xss', 'dom-xss', 'postmessage', 'csrf', 'cors'],
     'ai-smuggling': ['prototype-pollution', 'nodejs', 'request-smuggling', 'cl-te', 'web-cache', 'normalization', 'prompt-injection', 'llm', 'mcp', 'json-rpc'],
+    'graphql-deser': ['graphql', 'websocket', 'cswsh', 'deserialization', 'php', 'java', 'ysoserial'],
     'ad': ['ad', 'bloodhound', 'kerberoast'],
     'wordpress': ['wordpress', 'wpscan'],
     'tunnel': ['tunnel', 'pivot', 'chisel', 'docker']

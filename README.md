@@ -20,7 +20,7 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Internal** | THM | Linux (Ubuntu) | Hard | WordPress WPScan, Docker Container Pivot, Jenkins Hydra HTTP-POST, SSH Tunnel |
 | **Retro** | THM | Windows (Server 2016) | Hard | WordPress Credential Leak, Theme 404.php RCE, JuicyPotato Token Impersonation |
 
-### PortSwigger Web Security Academy (30 Labs — 2 Apprentice · 25 Practitioner · 3 Expert)
+### PortSwigger Web Security Academy (35 Labs — 2 Apprentice · 30 Practitioner · 3 Expert)
 
 | Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
@@ -54,6 +54,11 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Lab 28: Web Cache Deception (Normalization)** | Cache Deception | Practitioner | `/resources/..%2fmy-account?hello` Origin Normalization → Cached API Key |
 | **Lab 29: Indirect Prompt Injection** | Web LLM Attacks | Practitioner | Poisoned Product Review Triggering `delete_account` on `carlos` |
 | **Lab 30: MCP Session ID Authentication** | MCP Security | Practitioner | Sequential `Mcp-Session-Id` Enumeration (`279692`) → Admin `delete_user` |
+| **Lab 31: Private GraphQL Fields Exposure** | GraphQL API | Practitioner | InQL Schema Scan → `getUser(id: 1)` Password Leak → Admin Delete `carlos` |
+| **Lab 32: GraphQL Brute Force Bypass** | GraphQL API | Practitioner | 100 Aliased `login` Mutations in Single Request → `carlos` Token |
+| **Lab 33: Cross-Site WebSocket Hijacking** | WebSockets | Practitioner | Missing CSRF/Origin Check on `/chat` → Collaborator Chat Exfiltration |
+| **Lab 34: Modifying Serialized Data Types** | Deserialization | Practitioner | PHP Type Juggling (`access_token: i:0;`) on `User` Cookie → Admin Takeover |
+| **Lab 35: Java Deserialization (Apache Commons)** | Deserialization | Practitioner | `ysoserial` `CommonsCollections4` Gadget Chain → RCE (`rm morale.txt`) |
 
 ## Author Profiles
 
