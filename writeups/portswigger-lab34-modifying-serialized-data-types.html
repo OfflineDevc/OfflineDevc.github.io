@@ -439,7 +439,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Target Endpoint</strong></td>
-<td style="text-align: left;"><code>GET /my-account</code> (<code>session</code> cookie containing serialized PHP <code>User</code> object)</td>
+<td style="text-align: left;"><code>GET /my-account?id=wiener</code> (<code>session</code> cookie containing serialized PHP <code>User</code> object)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Root Cause</strong></td>
@@ -454,34 +454,40 @@
 <p><img alt="Evidence 1 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261223201910.png" /></p>
 <h3 id="attack-chain-summary">Attack Chain Summary</h3>
 <ol>
-<li><strong>Session Cookie Inspection</strong>: Authenticated as <code>wiener:peter</code> and inspected the <code>session</code> cookie on <code>GET /my-account</code> in Burp Inspector, identifying a URL-encoded, Base64-encoded serialized PHP <code>User</code> object.</li>
-<li><strong>Object Structure &amp; Loose Comparison Analysis</strong>: Observed <code>username</code> (<code>s:6:"wiener"</code>) and <code>access_token</code> (<code>s:32:"..."</code>), indicating a PHP <code>==</code> comparison against the stored token.</li>
-<li><strong>Serialized Payload Forgery</strong>: Modified <code>username</code> to <code>"administrator"</code> (<code>s:13:"administrator"</code>) and changed <code>access_token</code> from a string to integer <code>0</code> (<code>i:0;</code>).</li>
-<li><strong>Administrative Access &amp; Cleanup</strong>: Applied the forged cookie to <code>GET /my-account</code>, bypassed authentication as <code>administrator</code>, accessed <code>/admin</code>, and deleted <code>carlos</code>.</li>
+<li><strong>Authentication &amp; Cookie Discovery</strong>: Accessed the target web server, logged in as <code>wiener:peter</code>, and inspected HTTP history on <code>GET /my-account?id=wiener</code>, identifying a URL-encoded, Base64-encoded serialized PHP <code>User</code> object in the <code>session</code> cookie.</li>
+<li><strong>Inspector Analysis</strong>: Decoded the <code>session</code> cookie in Burp Inspector, revealing <code>username</code> (<code>s:6:"wiener"</code>) and <code>access_token</code> (<code>s:32:"..."</code>).</li>
+<li><strong>PHP Type Juggling Forgery</strong>: Sent the request to Burp Repeater, changed <code>username</code> to <code>"administrator"</code> (<code>s:13:"administrator"</code>), and replaced <code>access_token</code> with integer <code>0</code> (<code>i:0;</code>) to exploit PHP 7.x loose comparison (<code>==</code>).</li>
+<li><strong>Administrative Access &amp; Cleanup</strong>: Applied changes in Inspector, verified <code>administrator</code> access and the Admin panel link in Repeater, loaded the forged <code>session</code> cookie in the browser, and deleted <code>carlos</code>.</li>
 </ol>
 <hr />
 <h2 id="2-vulnerability-background">2. Vulnerability Background</h2>
 <p>In PHP (particularly PHP 7.x and earlier), <strong>loose comparison (<code>==</code>)</strong> performs automatic type juggling when comparing an integer against a string: any string that does not begin with digits evaluates to <code>0</code> (<code>0 == "random_token_string"</code> is <code>true</code>). When an application stores a serialized PHP object in a cookie without an integrity signature (HMAC) and validates an attribute such as <code>access_token</code> with <code>==</code>, an attacker can alter the serialized data type to <code>i:0;</code> to bypass authentication for arbitrary users.</p>
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
-<h3 id="31-inspecting-the-serialized-php-session-cookie">3.1 Inspecting the Serialized PHP Session Cookie</h3>
-<p>We logged in with <code>wiener:peter</code>, intercepted <code>GET /my-account</code> in Burp Suite, and sent it to Burp Repeater. Decoding the <code>session</code> cookie in Burp Inspector revealed a serialized PHP <code>User</code> object:</p>
+<h3 id="31-accessing-the-web-server-amp-logging-in">3.1 Accessing the Web Server &amp; Logging In</h3>
+<p>We began by accessing the target web server in the browser.</p>
 <p><img alt="Evidence 2 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230232853.png" /></p>
+<p>Next, we logged in with the provided credentials <code>wiener:peter</code>, landing on the <strong>My Account</strong> page (<code>Your username is: wiener</code>).</p>
 <p><img alt="Evidence 3 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230233302.png" /></p>
+<h3 id="32-inspecting-the-session-cookie-in-burp-proxy-amp-inspector">3.2 Inspecting the <code>session</code> Cookie in Burp Proxy &amp; Inspector</h3>
+<p>Reviewing the captured requests in Burp Suite's HTTP history revealed a serialized <code>session</code> cookie sent with <code>GET /my-account?id=wiener</code>.</p>
 <p><img alt="Evidence 4 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230233847.png" /></p>
+<p>Inspecting the <code>session</code> cookie in <strong>Burp Inspector</strong> (URL-decoded, then Base64-decoded) exposed the serialized PHP <code>User</code> object:</p>
 <p><img alt="Evidence 5 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230233903.png" /></p>
 <pre><code class="language-php">O:4:&quot;User&quot;:2:{s:8:&quot;username&quot;;s:6:&quot;wiener&quot;;s:12:&quot;access_token&quot;;s:32:&quot;&lt;REDACTED_TOKEN&gt;&quot;;}
 </code></pre>
-<h3 id="32-exploiting-type-juggling-via-modified-serialized-data-types">3.2 Exploiting Type Juggling via Modified Serialized Data Types</h3>
-<p>Using Burp Inspector, we updated <code>username</code> to <code>"administrator"</code> (length <code>13</code>) and replaced the <code>access_token</code> string with integer <code>0</code> (<code>i:0;</code>):</p>
+<h3 id="33-modifying-serialized-data-types-in-burp-repeater">3.3 Modifying Serialized Data Types in Burp Repeater</h3>
+<p>We sent the <code>GET /my-account?id=wiener</code> request to <strong>Burp Repeater</strong> to tamper with the serialized session object.</p>
 <p><img alt="Evidence 6 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230234705.png" /></p>
+<p>Because <code>access_token</code> is used to verify session authenticity, we targeted a PHP 7.x loose comparison (<code>==</code>) bypass by changing <code>username</code> to <code>"administrator"</code> (<code>s:13:"administrator"</code>) and replacing the <code>access_token</code> string with integer <code>0</code> (<code>i:0;</code>):</p>
 <pre><code class="language-php">O:4:&quot;User&quot;:2:{s:8:&quot;username&quot;;s:13:&quot;administrator&quot;;s:12:&quot;access_token&quot;;i:0;}
 </code></pre>
-<p>Applying the changes re-encoded the cookie automatically. Sending the modified <code>GET /my-account</code> request returned the <code>administrator</code> account page and exposed the <strong>Admin panel</strong> link.</p>
+<p>We entered the modified payload into <strong>Burp Inspector</strong> and clicked <strong>Apply changes</strong> to re-encode the <code>session</code> cookie automatically.</p>
 <p><img alt="Evidence 7 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230234752.png" /></p>
-<h3 id="33-accessing-the-admin-panel-amp-deleting-carlos">3.3 Accessing the Admin Panel &amp; Deleting <code>carlos</code></h3>
-<p>We copied the forged <code>session</code> cookie into the browser (or Repeater), navigated to the Admin panel, and deleted the <code>carlos</code> user account to confirm full administrative takeover.</p>
+<p>Sending the updated request in Burp Repeater succeeded—the rendered response displayed <code>Your username is: administrator</code> along with the <strong>Admin panel</strong> link.</p>
 <p><img alt="Evidence 8 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230234823.png" /></p>
+<h3 id="34-applying-the-forged-session-in-the-browser-amp-deleting-carlos">3.4 Applying the Forged Session in the Browser &amp; Deleting <code>carlos</code></h3>
+<p>Finally, we copied the forged <code>session</code> cookie into the browser, navigated to the <strong>Admin panel</strong>, and deleted the <code>carlos</code> user account (<code>User deleted successfully!</code>).</p>
 <p><img alt="Evidence 9 — Lab 34: Modifying Serialized Data Types" src="../images/Pasted%20image%2020261230234931.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>
@@ -533,9 +539,10 @@
     <li style="padding-left: 12px; font-size: 12.5px;"><a href="#attack-chain-summary" class="toc-link">Attack Chain Summary</a></li>
     <li><a href="#2-vulnerability-background" class="toc-link">2. Vulnerability Background</a></li>
     <li><a href="#3-exploitation-walkthrough" class="toc-link">3. Exploitation Walkthrough</a></li>
-    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#31-inspecting-the-serialized-php-session-cookie" class="toc-link">3.1 Inspecting the Serialized PHP Session Cookie</a></li>
-    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#32-exploiting-type-juggling-via-modified-serialized-data-types" class="toc-link">3.2 Exploiting Type Juggling via Modified Serialized Data Types</a></li>
-    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#33-accessing-the-admin-panel-amp-deleting-carlos" class="toc-link">3.3 Accessing the Admin Panel &amp; Deleting carlos</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#31-accessing-the-web-server-amp-logging-in" class="toc-link">3.1 Accessing the Web Server &amp; Logging In</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#32-inspecting-the-session-cookie-in-burp-proxy-amp-inspector" class="toc-link">3.2 Inspecting the session Cookie in Burp Proxy &amp; Inspector</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#33-modifying-serialized-data-types-in-burp-repeater" class="toc-link">3.3 Modifying Serialized Data Types in Burp Repeater</a></li>
+    <li style="padding-left: 12px; font-size: 12.5px;"><a href="#34-applying-the-forged-session-in-the-browser-amp-deleting-carlos" class="toc-link">3.4 Applying the Forged Session in the Browser &amp; Deleting carlos</a></li>
     <li><a href="#4-business-impact-amp-risk-assessment" class="toc-link">4. Business Impact &amp; Risk Assessment</a></li>
     <li><a href="#5-remediation-amp-security-controls" class="toc-link">5. Remediation &amp; Security Controls</a></li>
     <li><a href="#6-tools-used" class="toc-link">6. Tools Used</a></li>
