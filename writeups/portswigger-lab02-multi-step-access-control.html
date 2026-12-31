@@ -473,11 +473,13 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-application-reconnaissance-amp-baseline-comparison">3.1 Application Reconnaissance &amp; Baseline Comparison</h3>
-<p>Upon accessing the target environment, we explored the application and authenticated via the <strong>My Account</strong> page to establish baseline sessions for both an administrative user and a standard user (<code>wiener</code>).</p>
+<p>Upon accessing the target environment, we landed on the storefront homepage and navigated to the <strong>My account</strong> link in the top-right corner.</p>
 <p><img alt="Evidence 2 — Lab 02: Multi-Step Process with No Access Control" src="../images/Pasted%20image%2020261218155555.png" /></p>
+<p>Opening <strong>My account</strong> presented the login form, where we could authenticate as both an administrative user and a standard user (<code>wiener</code>) to compare their session behavior.</p>
 <p><img alt="Evidence 3 — Lab 02: Multi-Step Process with No Access Control" src="../images/Pasted%20image%2020261218155637.png" /></p>
-<p>Logging in as the administrator revealed the <code>/admin</code> panel.</p>
+<p>Logging in as the administrator displayed the <strong>My Account</strong> page with an <strong>Admin panel</strong> link (<code>/admin</code>) in the navigation bar.</p>
 <p><img alt="Evidence 4 — Lab 02: Multi-Step Process with No Access Control" src="../images/Pasted%20image%2020261218160038.png" /></p>
+<p>Navigating to the <code>/admin</code> panel exposed a user management form allowing the administrator to select a user (such as <code>carlos (NORMAL)</code>) and click <strong>Upgrade user</strong> or <strong>Downgrade user</strong>.</p>
 <p><img alt="Evidence 5 — Lab 02: Multi-Step Process with No Access Control" src="../images/Pasted%20image%2020261218160059.png" /></p>
 <h3 id="32-testing-step-1-of-the-role-upgrade-workflow">3.2 Testing Step 1 of the Role-Upgrade Workflow</h3>
 <p>Inside <code>/admin</code>, we triggered a user role upgrade for <code>carlos</code> and intercepted the request with Burp Suite Proxy.</p>

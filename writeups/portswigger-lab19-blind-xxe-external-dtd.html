@@ -472,8 +472,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-capturing-the-xml-stock-check-request">3.1 Capturing the XML Stock Check Request</h3>
-<p>Upon accessing the target web server, we triggered a stock check and captured <code>POST /product/stock</code> in Burp Suite.</p>
+<p>Upon accessing the target web server, we browsed the storefront homepage and selected a product to inspect its stock-checking mechanism.</p>
 <p><img alt="Evidence 2 — Lab 19: Blind XXE via Malicious External DTD" src="../images/Pasted%20image%2020261223182011.png" /></p>
+<p>Triggering <strong>Check stock</strong> and intercepting <code>POST /product/stock</code> in Burp Proxy revealed an <code>application/xml</code> request body.</p>
 <p><img alt="Evidence 3 — Lab 19: Blind XXE via Malicious External DTD" src="../images/Pasted%20image%2020261223182154.png" /></p>
 <pre><code class="language-http">POST /product/stock HTTP/1.1
 Host: &lt;TARGET_HOST&gt;
@@ -502,9 +503,11 @@ Content-Type: application/xml
 &lt;stockCheck&gt;
 &lt;productId&gt;1&lt;/productId&gt;&lt;storeId&gt;1&lt;/storeId&gt;&lt;/stockCheck&gt;
 </code></pre>
-<p>Inspecting the exploit server's access logs (<code>/log</code>) showed an incoming request carrying the <code>/etc/hostname</code> value <code>7696a4f20f32</code> in the <code>x</code> query parameter, confirming blind XXE out-of-band data exfiltration.</p>
+<p>Sending the request in Burp Repeater returned <code>HTTP/2 400 Bad Request</code> (<code>"XML parsing error"</code>), while still forcing the backend parser to fetch and evaluate <code>malicious.dtd</code>.</p>
 <p><img alt="Evidence 5 — Lab 19: Blind XXE via Malicious External DTD" src="../images/Pasted%20image%2020261223185852.png" /></p>
+<p>Inspecting the exploit server's access logs (<code>/log</code>) showed the target fetching <code>/malicious.dtd</code> followed by <code>GET /?x=7696a4f20f32</code>, leaking <code>/etc/hostname</code> via the <code>x</code> query parameter.</p>
 <p><img alt="Evidence 6 — Lab 19: Blind XXE via Malicious External DTD" src="../images/Pasted%20image%2020261223185817.png" /></p>
+<p>Submitting the exfiltrated hostname value confirmed blind XXE out-of-band data exfiltration and solved the lab.</p>
 <p><img alt="Evidence 7 — Lab 19: Blind XXE via Malicious External DTD" src="../images/Pasted%20image%2020261223185920.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

@@ -471,8 +471,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-baseline-rate-limit-discovery">3.1 Baseline Rate-Limit Discovery</h3>
-<p>Upon accessing the target web server, we tested <code>POST /login</code> with invalid credentials and observed that the application enforces a rate limit / temporary lockout after every <strong>3</strong> consecutive failed login attempts.</p>
+<p>Upon accessing the target web server, we navigated to <strong>My account</strong> to locate the login endpoint.</p>
 <p><img alt="Evidence 2 — Lab 10: Bypassing Rate Limits via Race Conditions" src="../images/Pasted%20image%2020261220203906.png" /></p>
+<p>We tested <code>POST /login</code> with invalid credentials and observed that the application enforces a rate limit / temporary lockout (<code>"You have made too many incorrect login attempts. Please try again in 54 seconds."</code>) after <strong>3</strong> consecutive failed login attempts.</p>
 <p><img alt="Evidence 3 — Lab 10: Bypassing Rate Limits via Race Conditions" src="../images/Pasted%20image%2020261220204046.png" /></p>
 <h3 id="32-verifying-the-race-window-in-burp-repeater">3.2 Verifying the Race Window in Burp Repeater</h3>
 <p>We captured <code>POST /login</code> in Burp Suite, duplicated it 21 times into a Repeater group, and sent all 21 requests in parallel. More than 3 requests received normal authentication responses before the lockout triggered, confirming a race window.</p>
@@ -504,8 +505,9 @@ def handleResponse(req, interesting):
 <p>After running bursts against the common password wordlist (resetting between lockouts as needed), one request returned HTTP <code>302 Found</code>, revealing <code>carlos</code>'s valid password.</p>
 <p><img alt="Evidence 6 — Lab 10: Bypassing Rate Limits via Race Conditions" src="../images/Pasted%20image%2020261220213144.png" /></p>
 <h3 id="34-authenticating-as-the-victim">3.4 Authenticating as the Victim</h3>
-<p>Authenticating as <code>carlos</code> with the recovered password confirmed full account compromise.</p>
+<p>Authenticating as <code>carlos</code> with the recovered password granted access to <code>carlos</code>'s <strong>My Account</strong> page.</p>
 <p><img alt="Evidence 7 — Lab 10: Bypassing Rate Limits via Race Conditions" src="../images/Pasted%20image%2020261220213404.png" /></p>
+<p>Navigating to <code>/admin</code> (or triggering the lab verification check) confirmed that the lab was solved, validating full account compromise via rate-limit bypass.</p>
 <p><img alt="Evidence 8 — Lab 10: Bypassing Rate Limits via Race Conditions" src="../images/Pasted%20image%2020261220213423.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

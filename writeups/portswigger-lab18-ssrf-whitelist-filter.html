@@ -470,8 +470,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-identifying-the-whitelist-filter-on-stockapi">3.1 Identifying the Whitelist Filter on <code>stockApi</code></h3>
-<p>Upon accessing the target web server, we intercepted <code>POST /product/stock</code> to inspect how the <code>stockApi</code> parameter fetches stock data.</p>
+<p>Upon accessing the target web server, we browsed the storefront homepage to locate endpoints accepting external URLs.</p>
 <p><img alt="Evidence 2 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223154714.png" /></p>
+<p>Triggering <strong>Check stock</strong> on a product page and intercepting <code>POST /product/stock</code> in Burp Proxy revealed the <code>stockApi</code> parameter pointing to <code>stock.weliketoshop.net</code>.</p>
 <p><img alt="Evidence 3 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223154806.png" /></p>
 <pre><code class="language-http">POST /product/stock HTTP/2
 Host: &lt;TARGET_HOST&gt;
@@ -483,8 +484,9 @@ stockApi=http%3A%2F%2Fstock.weliketoshop.net%3A8080%2Fproduct%2Fstock%2Fcheck%3F
 <p>Testing <code>stockApi=http://localhost/admin</code> returned an error stating the external stock check host must be <code>stock.weliketoshop.net</code>, confirming a whitelist-based filter.</p>
 <p><img alt="Evidence 4 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223155016.png" /></p>
 <h3 id="32-fuzzing-url-validation-bypasses-via-burp-intruder">3.2 Fuzzing URL Validation Bypasses via Burp Intruder</h3>
-<p>To identify parsing inconsistencies between the whitelist validator and the backend HTTP client, we tested URL validation bypass combinations in <strong>Burp Intruder</strong>.</p>
+<p>To identify parsing inconsistencies between the whitelist validator and the backend HTTP client, we generated 280 bypass payloads using PortSwigger's <strong>URL validation bypass cheat sheet</strong> (<code>stock.weliketoshop.net</code> as allowed hostname, <code>localhost</code> as attacker hostname).</p>
 <p><img alt="Evidence 5 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161013.png" /></p>
+<p>We loaded those 280 payloads into a <strong>Burp Intruder</strong> Sniper attack targeting the <code>stockApi</code> parameter.</p>
 <p><img alt="Evidence 6 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161023.png" /></p>
 <p>Burp Intruder surfaced a valid bypass combining <code>@</code> and double-encoded <code>#</code> (<code>%2523</code>):</p>
 <p><img alt="Evidence 7 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161105.png" /></p>
@@ -503,8 +505,9 @@ Content-Type: application/x-www-form-urlencoded
 
 stockApi=http%3A%2F%2Flocalhost%2523%40stock%2Eweliketoshop%2Enet%2Fadmin/delete%3fusername%3dcarlos
 </code></pre>
-<p>The server responded with <code>302 Found</code>, confirming that <code>carlos</code> was deleted via the bypassed SSRF filter.</p>
+<p>The server responded with <code>HTTP/2 302 Found</code> (<code>Location: /admin</code>), confirming that <code>carlos</code> was deleted via the bypassed SSRF filter.</p>
 <p><img alt="Evidence 10 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161515.png" /></p>
+<p>Returning to the application confirmed the lab was solved.</p>
 <p><img alt="Evidence 11 — Lab 18: SSRF with Whitelist-Based Input Filter" src="../images/Pasted%20image%2020261223161541.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

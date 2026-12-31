@@ -472,11 +472,13 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-baseline-reconnaissance-amp-email-client-inspection">3.1 Baseline Reconnaissance &amp; Email Client Inspection</h3>
-<p>Upon accessing the target web application, we inspected the linked email client at <code>/email</code> to observe how 2FA verification codes are delivered.</p>
+<p>Upon accessing the target web application, we observed the blog homepage featuring an <strong>Email client</strong> button in the lab header.</p>
 <p><img alt="Evidence 2 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163336.png" /></p>
+<p>We opened the linked email client to inspect the assigned inbox (<code>wiener@exploit-0a0c0032032d534480e2b10a01660044.exploit-server.net</code>) and confirm how 2FA verification codes are delivered.</p>
 <p><img alt="Evidence 3 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163404.png" /></p>
-<p>We then logged in using our provided credentials (<code>wiener:peter</code>) to observe the normal 2FA prompt and email delivery.</p>
+<p>We then logged in using our provided credentials (<code>wiener:peter</code>), which redirected to <code>/login2</code> and prompted for a 4-digit security code.</p>
 <p><img alt="Evidence 4 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163629.png" /></p>
+<p>Checking the email client inbox confirmed delivery of the 4-digit security code (<code>0216</code>) from <code>no-reply@...web-security-academy.net</code>, clarifying how the 2FA verification flow operates.</p>
 <p><img alt="Evidence 5 — Lab 03: 2FA Broken Logic" src="../images/Pasted%20image%2020261218163643.png" /></p>
 <h3 id="32-identifying-the-client-controlled-verify-cookie">3.2 Identifying the Client-Controlled <code>verify</code> Cookie</h3>
 <p>Restarting the login flow with Burp Suite Proxy enabled, we observed that the server tracks the pending 2FA identity via a <code>verify</code> cookie.</p>

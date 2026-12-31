@@ -470,8 +470,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-reviewing-client-side-source-code">3.1 Reviewing Client-Side Source Code</h3>
-<p>Upon accessing the target web server, we inspected the page source and identified a <code>message</code> event listener that parses incoming JSON payloads without checking <code>e.origin</code> or validating <code>msg.url</code>.</p>
+<p>Upon accessing the target web shop:</p>
 <p><img alt="Evidence 2 — Lab 24: DOM XSS via Web Messages and JSON.parse" src="../images/Pasted%20image%2020261225214948.png" /></p>
+<p>Inspecting the page source revealed a <code>message</code> event listener that calls <code>JSON.parse(e.data)</code> and assigns <code>d.url</code> to <code>ACMEplayer.element.src</code> without validating <code>e.origin</code> or <code>d.url</code>:</p>
 <p><img alt="Evidence 3 — Lab 24: DOM XSS via Web Messages and JSON.parse" src="../images/Pasted%20image%2020261225215042.png" /></p>
 <h3 id="32-crafting-amp-testing-the-postmessage-exploit">3.2 Crafting &amp; Testing the <code>postMessage</code> Exploit</h3>
 <p>On the exploit server, we crafted an HTML page that loads the target site inside a hidden <code>&lt;iframe&gt;</code> and immediately dispatches a JSON <code>postMessage</code> payload triggering <code>javascript:print()</code>:</p>

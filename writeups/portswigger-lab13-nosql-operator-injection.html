@@ -471,11 +471,13 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-initial-reconnaissance-amp-regex-testing">3.1 Initial Reconnaissance &amp; <code>$regex</code> Testing</h3>
-<p>Upon accessing the target server, we inspected <code>POST /login</code>, which accepts a JSON payload.</p>
+<p>Upon accessing the target server, we reviewed the storefront homepage and checked for endpoints susceptible to NoSQL operator injection.</p>
 <p><img alt="Evidence 2 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221224836.png" /></p>
+<p>Intercepting the login flow in Burp Proxy revealed that <code>POST /login</code> accepts a JSON payload (<code>{"username":"carlos","password":"password"}</code>).</p>
 <p><img alt="Evidence 3 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221225354.png" /></p>
-<p>We initially tested <code>$regex</code> injection on <code>password</code> and observed a differential response (<code>Account locked</code> vs. <code>Invalid username or password</code>), extracting <code>gdkekl25h5ybnrpb1jfp</code>; however, <code>carlos</code>'s account was locked, preventing login via password.</p>
+<p>We initially tested <code>$regex</code> injection on <code>password</code> (<code>{"username":"carlos","password":{"$regex":".*"}}</code>) in Burp Repeater and observed a differential response (<code>Account locked: please reset your password</code> instead of <code>Invalid username or password</code>).</p>
 <p><img alt="Evidence 4 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221230104.png" /></p>
+<p>Using Burp Intruder to enumerate each character via <code>$regex</code>, we observed <code>g</code> returning a distinct response length (<code>3618</code>) with <code>Account locked: please reset your password</code>, and continued extracting <code>gdkekl25h5ybnrpb1jfp</code>; however, <code>carlos</code>'s account was locked, preventing login via password.</p>
 <p><img alt="Evidence 5 — Lab 13: NoSQL Operator Injection (Unknown Fields)" src="../images/Pasted%20image%2020261221230543.png" /></p>
 <h3 id="32-confirming-where-operator-injection">3.2 Confirming <code>$where</code> Operator Injection</h3>
 <p>Next, we tested injecting <code>$where</code> alongside <code>"password":{"$ne":"invalid"}</code>:</p>

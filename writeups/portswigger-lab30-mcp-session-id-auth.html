@@ -465,10 +465,13 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-initializing-an-mcp-session-amp-obtaining-mcp-session-id">3.1 Initializing an MCP Session &amp; Obtaining <code>Mcp-Session-Id</code></h3>
-<p>Upon accessing the target web server and logging in as <code>wiener:peter</code>, we located the <code>/mcp</code> endpoint and sent an <code>initialize</code> request without an API key, which returned <code>401 Unauthorized</code>.</p>
+<p>Upon accessing the target web shop:</p>
 <p><img alt="Evidence 2 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226212250.png" /></p>
+<p>We logged in as <code>wiener:peter</code> and retrieved our API key from <code>/my-account</code>:</p>
 <p><img alt="Evidence 3 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226212542.png" /></p>
+<p>Navigating to <code>/mcp</code> in the browser returned <code>"Method Not Allowed"</code>, confirming the MCP endpoint exists:</p>
 <p><img alt="Evidence 4 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226212558.png" /></p>
+<p>Sending an <code>initialize</code> <code>POST /mcp</code> request in Burp Repeater without an API key returned <code>401 Unauthorized</code> with <code>WWW-Authenticate: Bearer</code>:</p>
 <p><img alt="Evidence 5 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226212953.png" /></p>
 <p>Adding our <code>Authorization: Bearer &lt;API_KEY&gt;</code> header to <code>initialize</code> succeeded and issued a sequential numeric <code>Mcp-Session-Id: 279694</code>:</p>
 <p><img alt="Evidence 6 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226213125.png" /></p>
@@ -489,8 +492,9 @@ Mcp-Session-Id: 279694
 <h3 id="32-enumerating-tools-amp-hijacking-the-admin-mcp-session-id">3.2 Enumerating Tools &amp; Hijacking the Admin <code>Mcp-Session-Id</code></h3>
 <p>Calling <code>tools/list</code> with <code>Mcp-Session-Id: 279694</code> (and no <code>Authorization</code> header) returned <code>list_products</code>, <code>get_product</code>, and <code>get_account_details</code>.</p>
 <p><img alt="Evidence 7 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226213724.png" /></p>
-<p>Calling <code>get_account_details</code> while decrementing <code>Mcp-Session-Id</code> one by one revealed <code>administrator</code>'s active MCP session at <code>Mcp-Session-Id: 279692</code>.</p>
+<p>Calling <code>tools/call</code> for <code>get_account_details</code> with <code>Mcp-Session-Id: 279694</code> returned our own username (<code>wiener</code>), confirming that <code>Mcp-Session-Id</code> alone authenticates tool calls:</p>
 <p><img alt="Evidence 8 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226214006.png" /></p>
+<p>Decrementing <code>Mcp-Session-Id</code> one by one revealed <code>administrator</code>'s active MCP session at <code>Mcp-Session-Id: 279692</code>:</p>
 <p><img alt="Evidence 9 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226214217.png" /></p>
 <h3 id="33-invoking-the-privileged-delete-user-tool">3.3 Invoking the Privileged <code>delete_user</code> Tool</h3>
 <p>Querying <code>tools/list</code> with <code>Mcp-Session-Id: 279692</code> exposed an administrative tool named <code>delete_user</code>.</p>
@@ -504,7 +508,9 @@ Mcp-Session-Id: 279692
 
 {&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:3,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;delete_user&quot;,&quot;arguments&quot;:{&quot;username&quot;:&quot;carlos&quot;}}}
 </code></pre>
+<p>The server responded with <code>"Deleted carlos"</code>, confirming unauthorized administrative tool execution:</p>
 <p><img alt="Evidence 11 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226214459.png" /></p>
+<p>Returning to the web application confirmed the lab was solved:</p>
 <p><img alt="Evidence 12 — Lab 30: MCP Session ID Used for Authentication" src="../images/Pasted%20image%2020261226214513.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

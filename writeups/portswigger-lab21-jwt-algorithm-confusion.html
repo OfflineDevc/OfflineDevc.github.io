@@ -473,17 +473,20 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-authentication-amp-exposed-public-key-discovery-jwksjson">3.1 Authentication &amp; Exposed Public Key Discovery (<code>/jwks.json</code>)</h3>
-<p>Upon accessing the target web server, we authenticated as <code>wiener:peter</code> to obtain a baseline JWT session cookie.</p>
+<p>Upon accessing the target web server, we navigated to the blog application's <strong>My account</strong> login page.</p>
 <p><img alt="Evidence 2 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225140453.png" /></p>
+<p>Authenticating as <code>wiener:peter</code> loaded the <strong>My Account</strong> page and issued a baseline JWT session cookie.</p>
 <p><img alt="Evidence 3 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225140514.png" /></p>
 <p>Probing standard JWK Set endpoints revealed the server's exposed RSA public key at <code>/jwks.json</code>:</p>
 <p><img alt="Evidence 4 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225140713.png" /></p>
 <pre><code class="language-json">{&quot;keys&quot;:[{&quot;kty&quot;:&quot;RSA&quot;,&quot;e&quot;:&quot;AQAB&quot;,&quot;use&quot;:&quot;sig&quot;,&quot;kid&quot;:&quot;0866c6da-2245-4608-a928-69d43b2a095e&quot;,&quot;alg&quot;:&quot;RS256&quot;,&quot;n&quot;:&quot;jsyVAe6INocrkPRlsVhM7RD8UvBEEGuQ5weia1PRbEvaImMgeFBqvO-G9e2mdM71C8E_uYkShfss2Sueimr8oJlLQN_mC6QIVYnHxBSOBKgQBTkxmRqUPuNYAwAtZtdohfTL0xZK4prUv6r4F-HXjVIwpZg9EGZhnHxO4lFGHCIvgOr0lHn46XmtkaOgEpdWtLYA0yZkjvliswO2qqUoYUmxmNM7iWaZz9TjrgW4ue9qjnwpCQk-_5WH_1sq7xibAOVc-DzECANM9CY6mYZnrJkNyRo0rhU400SACwrTBhvX7K2LL1lrEOC3yDTlaSBvNpdfPTNbZzS-sMTy1ZcLgQ&quot;}]}
 </code></pre>
 <h3 id="32-deriving-a-symmetric-key-from-the-exposed-public-key">3.2 Deriving a Symmetric Key from the Exposed Public Key</h3>
-<p>In Burp Suite's <strong>JWT Editor Keys</strong> tab, we created a new RSA key from the <code>/jwks.json</code> payload, copied its <strong>PEM</strong> representation, Base64-encoded the PEM string, and created a new <strong>Symmetric Key</strong> using that Base64-encoded value.</p>
+<p>In Burp Suite's <strong>JWT Editor</strong> extension, we clicked <strong>New RSA Key</strong> and pasted the JWK retrieved from <code>/jwks.json</code>.</p>
 <p><img alt="Evidence 5 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225140850.png" /></p>
+<p>We then exported the RSA key in <strong>PEM</strong> format and Base64-encoded the PEM string in Burp's <strong>Decoder Improved</strong> tab.</p>
 <p><img alt="Evidence 6 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225140923.png" /></p>
+<p>Finally, we clicked <strong>New Symmetric Key</strong> in <strong>JWT Editor</strong> and replaced <code>"k"</code> with the Base64-encoded PEM string.</p>
 <p><img alt="Evidence 7 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225140945.png" /></p>
 <h3 id="33-forging-an-hs256-admin-token-amp-accessing-admin">3.3 Forging an <code>HS256</code> Admin Token &amp; Accessing <code>/admin</code></h3>
 <p>Attempting to access <code>/admin</code> with <code>wiener</code>'s standard token was rejected.</p>
@@ -512,7 +515,9 @@
 Host: &lt;TARGET_HOST&gt;
 Cookie: session=&lt;FORGED_HS256_ADMIN_JWT&gt;
 </code></pre>
+<p>Sending <code>GET /admin/delete?username=carlos</code> with the forged <code>HS256</code> administrator JWT in Burp Repeater returned <code>HTTP/2 302 Found</code> (<code>Location: /admin</code>).</p>
 <p><img alt="Evidence 12 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225141526.png" /></p>
+<p>Returning to the application confirmed <code>carlos</code> was deleted and the lab was solved.</p>
 <p><img alt="Evidence 13 — Lab 21: JWT Authentication Bypass via Algorithm Confusion" src="../images/Pasted%20image%2020261225141549.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

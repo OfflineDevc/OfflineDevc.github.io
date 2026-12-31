@@ -472,8 +472,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-testing-delimiters-amp-static-directory-cache-rules">3.1 Testing Delimiters &amp; Static Directory Cache Rules</h3>
-<p>Upon accessing the target web server, we logged in as <code>wiener:peter</code> and used <strong>Burp Intruder</strong> (with URL-encoding disabled) on <code>/my-account</code> to identify <code>?</code> as a delimiter discrepancy, while noting <code>X-Cache</code> headers on <code>/resources/</code>.</p>
+<p>Upon accessing the target web server, we logged in as <code>wiener:peter</code> and observed the API key displayed on <code>/my-account</code>:</p>
 <p><img alt="Evidence 2 — Lab 28: Origin Server Normalization for Web Cache Deception" src="../images/Pasted%20image%2020261226234233.png" /></p>
+<p>Using <strong>Burp Intruder</strong> (with URL-encoding disabled) to fuzz delimiter characters on <code>/my-account</code> identified <code>?</code> as a delimiter discrepancy returning <code>200 OK</code>:</p>
 <p><img alt="Evidence 3 — Lab 28: Origin Server Normalization for Web Cache Deception" src="../images/Pasted%20image%2020261226234813.png" /></p>
 <p>Testing <code>/resources/..%2fmy-account</code> in Burp Repeater confirmed that the origin server normalized the path to <code>/my-account</code> while the cache stored and served it with <code>X-Cache: hit</code>.</p>
 <p><img alt="Evidence 4 — Lab 28: Origin Server Normalization for Web Cache Deception" src="../images/Pasted%20image%2020261227000210.png" /></p>
@@ -483,8 +484,9 @@
 document.location=&quot;https://&lt;TARGET_HOST&gt;/resources/..%2fmy-account?hello&quot;
 &lt;/script&gt;
 </code></pre>
-<p>We delivered the exploit to <code>carlos</code>.</p>
+<p>We stored the redirect script on the exploit server and prepared to deliver it to the victim:</p>
 <p><img alt="Evidence 5 — Lab 28: Origin Server Normalization for Web Cache Deception" src="../images/Pasted%20image%2020261227001718.png" /></p>
+<p>After delivering the exploit, the exploit server access log confirmed that the victim (<code>10.0.3.48</code>) fetched <code>/exploit/</code>:</p>
 <p><img alt="Evidence 6 — Lab 28: Origin Server Normalization for Web Cache Deception" src="../images/Pasted%20image%2020261227001604.png" /></p>
 <h3 id="33-retrieving-the-cached-victim-response-amp-api-key">3.3 Retrieving the Cached Victim Response &amp; API Key</h3>
 <p>After <code>carlos</code> loaded the URL, we requested <code>https://&lt;TARGET_HOST&gt;/resources/..%2fmy-account?hello</code> directly and received the cached response containing <code>carlos</code>'s API key.</p>

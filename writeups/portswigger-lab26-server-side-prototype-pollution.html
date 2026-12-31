@@ -471,9 +471,11 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-mapping-post-my-accountchange-address">3.1 Mapping <code>POST /my-account/change-address</code></h3>
-<p>Upon accessing the target web server, we logged in as <code>wiener:peter</code> and submitted an address update to capture <code>POST /my-account/change-address</code> in Burp Suite.</p>
+<p>Upon accessing the target web shop:</p>
 <p><img alt="Evidence 2 — Lab 26: Privilege Escalation via Server-Side Prototype Pollution" src="../images/Pasted%20image%2020261226181411.png" /></p>
+<p>We logged in as <code>wiener:peter</code> and navigated to <code>/my-account</code> to submit the billing and delivery address form:</p>
 <p><img alt="Evidence 3 — Lab 26: Privilege Escalation via Server-Side Prototype Pollution" src="../images/Pasted%20image%2020261226181436.png" /></p>
+<p>Inspecting <code>POST /my-account/change-address</code> in Burp Proxy HTTP history revealed <code>"isAdmin":false</code> in the JSON response:</p>
 <p><img alt="Evidence 4 — Lab 26: Privilege Escalation via Server-Side Prototype Pollution" src="../images/Pasted%20image%2020261226181528.png" /></p>
 <pre><code class="language-http">POST /my-account/change-address HTTP/2
 Host: &lt;TARGET_HOST&gt;
@@ -508,9 +510,11 @@ Content-Type: application/json; charset=utf-8
 </code></pre>
 <p><img alt="Evidence 5 — Lab 26: Privilege Escalation via Server-Side Prototype Pollution" src="../images/Pasted%20image%2020261226182049.png" /></p>
 <h3 id="33-accessing-admin-amp-deleting-carlos">3.3 Accessing <code>/admin</code> &amp; Deleting <code>carlos</code></h3>
-<p>Refreshing the browser exposed the <strong>Admin panel</strong> link. Navigating to <code>/admin</code> and deleting <code>carlos</code> confirmed vertical privilege escalation.</p>
+<p>Refreshing the browser exposed the <strong>Admin panel</strong> link in the navigation bar:</p>
 <p><img alt="Evidence 6 — Lab 26: Privilege Escalation via Server-Side Prototype Pollution" src="../images/Pasted%20image%2020261226182121.png" /></p>
+<p>Navigating to <code>/admin</code> displayed the user management list with delete actions for <code>wiener</code> and <code>carlos</code>:</p>
 <p><img alt="Evidence 7 — Lab 26: Privilege Escalation via Server-Side Prototype Pollution" src="../images/Pasted%20image%2020261226182131.png" /></p>
+<p>Deleting <code>carlos</code> completed the lab and confirmed vertical privilege escalation via server-side prototype pollution:</p>
 <p><img alt="Evidence 8 — Lab 26: Privilege Escalation via Server-Side Prototype Pollution" src="../images/Pasted%20image%2020261226182146.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

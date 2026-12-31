@@ -472,8 +472,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-mapping-post-productstock-amp-testing-direct-ssrf">3.1 Mapping <code>POST /product/stock</code> &amp; Testing Direct SSRF</h3>
-<p>Upon accessing the target web application, we triggered the <strong>Check stock</strong> feature and intercepted the request in Burp Suite.</p>
+<p>Upon accessing the target web application, we browsed the storefront homepage and selected a product to inspect its functionality.</p>
 <p><img alt="Evidence 2 — Lab 17: SSRF with Filter Bypass via Open Redirection" src="../images/Pasted%20image%2020261223152453.png" /></p>
+<p>On the product details page, we triggered the <strong>Check stock</strong> feature (returning <code>902 units</code>) and intercepted the request in Burp Suite.</p>
 <p><img alt="Evidence 3 — Lab 17: SSRF with Filter Bypass via Open Redirection" src="../images/Pasted%20image%2020261223152535.png" /></p>
 <pre><code class="language-http">POST /product/stock HTTP/1.1
 Host: &lt;TARGET_HOST&gt;

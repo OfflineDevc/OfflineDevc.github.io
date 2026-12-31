@@ -499,8 +499,9 @@ Content-Type: application/json; charset=utf-8
 &lt;/script&gt;&quot;&gt;&lt;/iframe&gt;
 </code></pre>
 <p><img alt="Evidence 4 — Lab 25: CORS Vulnerability with Trusted Null Origin" src="../images/Pasted%20image%2020261225224441.png" /></p>
-<p>Delivering the exploit to the victim logged the administrator's <code>/accountDetails</code> JSON containing their API key in <code>/log</code>, confirming full cross-origin data exfiltration.</p>
+<p>Delivering the exploit to the victim logged the administrator's <code>/accountDetails</code> JSON containing their API key in the exploit server access log (<code>/log?key=...</code>):</p>
 <p><img alt="Evidence 5 — Lab 25: CORS Vulnerability with Trusted Null Origin" src="../images/Pasted%20image%2020261225224412.png" /></p>
+<p>Submitting the exfiltrated administrator API key solved the lab:</p>
 <p><img alt="Evidence 6 — Lab 25: CORS Vulnerability with Trusted Null Origin" src="../images/Pasted%20image%2020261225224551.png" /></p>
 <hr />
 <h2 id="4-business-impact-amp-risk-assessment">4. Business Impact &amp; Risk Assessment</h2>

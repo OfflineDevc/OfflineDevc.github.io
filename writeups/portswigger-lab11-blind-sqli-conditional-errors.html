@@ -474,8 +474,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-identifying-the-injection-point-amp-database-engine">3.1 Identifying the Injection Point &amp; Database Engine</h3>
-<p>Upon accessing the target web server, we first tested the search parameter for SQL injection, which showed no exploitable behavior.</p>
+<p>Upon accessing the target web server, we reviewed the storefront homepage and tested the category filter/search parameter for SQL injection, which showed no exploitable behavior.</p>
 <p><img alt="Evidence 2 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220215527.png" /></p>
+<p>Intercepting the <code>GET /filter?category=Accessories</code> request in Burp Proxy confirmed that modifying the category parameter did not yield any SQL errors or anomalous behavior.</p>
 <p><img alt="Evidence 3 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220215657.png" /></p>
 <p>We then appended a single quote (<code>'</code>) to the <code>TrackingId</code> cookie, which triggered an HTTP <code>500</code> error, indicating SQL injection.</p>
 <p><img alt="Evidence 4 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220224453.png" /></p>
@@ -500,9 +501,20 @@ csrf=&lt;CSRF_TOKEN&gt;&amp;username=administrator&amp;password=password
 <li><strong>Payload Set 1</strong>: Numbers <code>1</code> through <code>20</code> (character position).</li>
 <li><strong>Payload Set 2</strong>: Brute forcer character set (<code>a-z</code>, <code>0-9</code>). To minimize Burp Suite Community throttling, we partitioned the character set into smaller batches of 5 characters (<code>abcde</code>, <code>fghij</code>, etc.).</li>
 </ul>
+<p>We configured <strong>Payload Set 1</strong> as <code>Numbers</code> from <code>1</code> to <code>20</code> (step <code>1</code>) to iterate over each character position in <code>SUBSTR(password, §1§, 1)</code>.</p>
 <p><img alt="Evidence 7 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220225759.png" /></p>
+<p>We configured <strong>Payload Set 2</strong> as <code>Brute forcer</code> over <code>a-z0-9</code> (length <code>1</code>), and then split the character set into smaller batches of 5 characters (<code>abcde</code>, <code>fghij</code>, etc.) to avoid Burp Suite Community Edition throttling.</p>
 <p><img alt="Evidence 8 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220225903.png" /></p>
-<p><img alt="Evidence 9 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231258.png" /><img alt="Evidence 10 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231307.png" /><img alt="Evidence 11 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231321.png" /><img alt="Evidence 12 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231332.png" /><img alt="Evidence 13 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231342.png" /></p>
+<p>Running the first batch (<code>Attack 4</code>) and sorting by HTTP <code>500</code> identified <code>i</code> at position 15, <code>j</code> at positions 13 and 19, and <code>o</code> at positions 10 and 12.</p>
+<p><img alt="Evidence 9 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231258.png" /></p>
+<p>The next batch (<code>Attack 5</code>) identified <code>o</code> (positions 10, 12, 18), <code>r</code> (position 4), and <code>v</code> (positions 3, 6).</p>
+<p><img alt="Evidence 10 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231307.png" /></p>
+<p>The following batch (<code>Attack 6</code>) identified <code>v</code> (positions 3, 6), <code>y</code> (positions 8, 20), and <code>z</code> (position 1).</p>
+<p><img alt="Evidence 11 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231321.png" /></p>
+<p>The subsequent numeric batch (<code>Attack 7</code>) identified <code>z</code> (position 1), <code>3</code> (position 14), <code>5</code> (positions 9, 16), and <code>6</code> (position 11).</p>
+<p><img alt="Evidence 12 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231332.png" /></p>
+<p>The final batch (<code>Attack 8</code>) confirmed <code>5</code> (positions 9, 16), <code>6</code> (position 11), <code>8</code> (position 7), and <code>9</code> (positions 2, 5).</p>
+<p><img alt="Evidence 13 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231342.png" /></p>
 <h3 id="34-reconstructing-credentials-amp-authenticating-as-administrator">3.4 Reconstructing Credentials &amp; Authenticating as Administrator</h3>
 <p>Filtering the Intruder results for HTTP <code>500</code> and mapping each position <code>1</code>–<code>20</code> yielded the administrator password: <code>z9vr9v8y5o6oj3i5aojy</code>. Authenticating as <code>administrator</code> confirmed full administrative compromise.</p>
 <p><img alt="Evidence 14 — Lab 11: Blind SQL Injection with Conditional Errors" src="../images/Pasted%20image%2020261220231436.png" /></p>

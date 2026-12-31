@@ -475,9 +475,11 @@
 <p><img alt="Evidence 2 — Lab 05: Insufficient Workflow Validation" src="../images/Pasted%20image%2020261219223051.png" /></p>
 <p>We first logged in to inspect our account balance and shopping cart.</p>
 <p><img alt="Evidence 3 — Lab 05: Insufficient Workflow Validation" src="../images/Pasted%20image%2020261219223108.png" /></p>
-<p>To observe the normal checkout sequence, we selected an affordable item (<em>Eye Projectors</em>), added it to the cart, and placed an order.</p>
+<p>To observe the normal checkout sequence, we first selected the cheapest item in the store (<em>Eye Projectors</em>, <code>$10.63</code>).</p>
 <p><img alt="Evidence 4 — Lab 05: Insufficient Workflow Validation" src="../images/Pasted%20image%2020261219223253.png" /></p>
+<p>We added <em>Eye Projectors</em> to the shopping cart and reviewed the cart summary prior to clicking <strong>Place order</strong>.</p>
 <p><img alt="Evidence 5 — Lab 05: Insufficient Workflow Validation" src="../images/Pasted%20image%2020261219223356.png" /></p>
+<p>Clicking <strong>Place order</strong> immediately completed the purchase, deducted <code>$10.63</code> from our store credit (<code>$89.37</code> remaining), and displayed the order confirmation page.</p>
 <p><img alt="Evidence 6 — Lab 05: Insufficient Workflow Validation" src="../images/Pasted%20image%2020261219223430.png" /></p>
 <p>Intercepting the transaction in Burp Suite Proxy revealed two sequential requests:</p>
 <p><img alt="Evidence 7 — Lab 05: Insufficient Workflow Validation" src="../images/Pasted%20image%2020261219223637.png" /></p>

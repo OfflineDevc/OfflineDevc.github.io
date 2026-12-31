@@ -471,8 +471,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-exploring-the-storefront-amp-obtaining-the-discount-coupon">3.1 Exploring the Storefront &amp; Obtaining the Discount Coupon</h3>
-<p>Upon accessing the target web application, we explored the storefront and found a newsletter signup form offering a promotional coupon.</p>
+<p>Upon accessing the target web application, we explored the storefront featuring the <code>$1,337.00</code> <em>Lightweight "l33t" Leather Jacket</em> and <code>$10.00</code> <em>Gift Card</em> products.</p>
 <p><img alt="Evidence 2 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219225127.png" /></p>
+<p>Scrolling to the bottom of the storefront revealed a newsletter signup form offering a promotional coupon upon email submission.</p>
 <p><img alt="Evidence 3 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219225340.png" /></p>
 <p>Submitting an email address returned the 30% discount code <code>SIGNUP30</code>.</p>
 <p><img alt="Evidence 4 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219225307.png" /></p>
@@ -486,24 +487,32 @@ Content-Type: application/x-www-form-urlencoded
 csrf=&lt;CSRF_TOKEN&gt;&amp;coupon=SIGNUP30
 </code></pre>
 <h3 id="32-discovering-the-gift-card-arbitrage-loop">3.2 Discovering the Gift Card Arbitrage Loop</h3>
-<p>Reviewing normal purchases confirmed items could not be refunded for profit.</p>
+<p>To verify whether standard purchases could be refunded for profit, we added a low-cost item (<em>Paintball Gun - Thunder Striker</em>, <code>$21.04</code>) to the cart.</p>
 <p><img alt="Evidence 6 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230310.png" /></p>
+<p>Completing the order deducted <code>$21.04</code> from our store credit (<code>$78.96</code> remaining) with no refund option available, confirming standard items could not be abused.</p>
 <p><img alt="Evidence 7 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230336.png" /></p>
-<p>However, the store sold <code>$10.00</code> gift cards. Purchasing and redeeming a gift card credited <code>$10.00</code> back to our account balance, and each gift card code could only be redeemed once (<code>Invalid Giftcard</code> on reuse).</p>
+<p>However, the store sold <code>$10.00</code> <strong>Gift Cards</strong> (<code>/product?productId=2</code>).</p>
 <p><img alt="Evidence 8 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230500.png" /></p>
+<p>Purchasing a <code>$10.00</code> gift card deducted <code>$10.00</code> from our balance (<code>$68.96</code> remaining) and generated a redeemable gift card code (<code>1su4YmIUkT</code>).</p>
 <p><img alt="Evidence 9 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230523.png" /></p>
+<p>Redeeming the code under <strong>My Account → Gift cards</strong> credited <code>$10.00</code> back to our store credit (<code>$78.96</code>), and attempting to reuse the same code returned <code>Invalid Giftcard</code>.</p>
 <p><img alt="Evidence 10 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230614.png" /></p>
-<p>Crucially, <code>SIGNUP30</code> could be applied to gift card purchases—reducing the cost of a <code>$10.00</code> gift card to <code>$7.00</code> while still redeeming for the full <code>$10.00</code> (<code>+$3.00</code> profit per card), and <code>SIGNUP30</code> could be reused on every new order.</p>
+<p>Crucially, <code>SIGNUP30</code> could be applied to gift card purchases—for example, adding 7 gift cards (<code>$70.00</code>) with <code>SIGNUP30</code> applied a <code>-$21.00</code> discount, reducing the total to <code>$49.00</code> (<code>$7.00</code> per card).</p>
 <p><img alt="Evidence 11 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219230838.png" /></p>
+<p>After purchasing and redeeming all 7 gift cards, our store credit increased to <code>$99.96</code>, yielding a net profit of <code>$3.00</code> per card.</p>
 <p><img alt="Evidence 12 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219231008.png" /></p>
+<p>We then tested whether <code>SIGNUP30</code> could be reused on subsequent gift card orders (e.g., 12 gift cards discounted by <code>-$36.00</code> to <code>$84.00</code>), and confirmed the coupon applied again.</p>
 <p><img alt="Evidence 13 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219231055.png" /></p>
+<p>Completing the order yielded 12 new <code>$10.00</code> gift card codes for <code>$84.00</code> (<code>+$36.00</code> net profit once redeemed), proving the infinite money arbitrage loop.</p>
 <p><img alt="Evidence 14 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219231224.png" /></p>
 <h3 id="33-automating-the-loop-with-burp-macros-amp-intruder">3.3 Automating the Loop with Burp Macros &amp; Intruder</h3>
-<p>To scale this arbitrage loop (<code>Add Gift Card -&gt; Apply SIGNUP30 -&gt; Checkout -&gt; Extract &amp; Redeem Gift Card</code>), we configured a <strong>Burp Suite Macro</strong> and <strong>Session Handling Rule</strong>.</p>
+<p>To scale this arbitrage loop (<code>Add Gift Card -&gt; Apply SIGNUP30 -&gt; Checkout -&gt; Extract &amp; Redeem Gift Card</code>), we configured a <strong>Burp Suite Macro</strong> chaining <code>POST /cart</code>, <code>POST /cart/coupon</code>, <code>POST /cart/checkout</code>, <code>GET /cart/order-confirmation</code>, and <code>POST /gift-card</code>.</p>
 <p><img alt="Evidence 15 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219233006.png" /></p>
+<p>We verified the macro using Burp's <strong>Macro tester</strong> to confirm that each step extracted and passed the dynamic <code>csrf</code> and <code>gift-card</code> parameters cleanly.</p>
 <p><img alt="Evidence 16 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219232852.png" /></p>
-<p>We then launched <strong>Burp Intruder</strong> (running multiple parallel windows to maximize throughput) to repeatedly execute the macro until our store credit exceeded <code>$1,337.00</code>.</p>
+<p>We then configured a <strong>Burp Intruder</strong> Sniper attack on <code>GET /my-account</code> using <strong>Null payloads</strong> (bound to the Session Handling Rule) to repeatedly trigger the macro.</p>
 <p><img alt="Evidence 17 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219234045.png" /></p>
+<p>Launching multiple parallel Intruder attack windows maximized throughput until our store credit exceeded <code>$1,337.00</code>.</p>
 <p><img alt="Evidence 18 — Lab 06: Infinite Money Logic Flaw" src="../images/Pasted%20image%2020261219234145.png" /></p>
 <h3 id="34-completing-the-target-purchase">3.4 Completing the Target Purchase</h3>
 <p>Once sufficient credit was accumulated, we completed the purchase of the <code>$1,337.00</code> target jacket, confirming the financial impact.</p>

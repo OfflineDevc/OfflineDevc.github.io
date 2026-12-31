@@ -471,9 +471,11 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-accessing-the-application-amp-testing-profile-endpoints">3.1 Accessing the Application &amp; Testing Profile Endpoints</h3>
-<p>After launching the target application and logging in, we first tested whether the email update form (<code>POST /my-account/change-email</code>) was vulnerable to mass assignment.</p>
+<p>After launching the target application, we observed the storefront featuring the <code>$1,337.00</code> <em>Lightweight "l33t" Leather Jacket</em>.</p>
 <p><img alt="Evidence 2 — Lab 07: Exploiting a Mass Assignment Vulnerability" src="../images/Pasted%20image%2020261219235611.png" /></p>
+<p>Logging in as <code>wiener</code> (<code>$0.00</code> store credit) revealed the <strong>My Account</strong> page with an <strong>Update email</strong> form.</p>
 <p><img alt="Evidence 3 — Lab 07: Exploiting a Mass Assignment Vulnerability" src="../images/Pasted%20image%2020261219235713.png" /></p>
+<p>We submitted an email update and intercepted the <code>POST /my-account/change-email</code> request in Burp Suite Proxy to test whether additional properties could be bound to the user object.</p>
 <p><img alt="Evidence 4 — Lab 07: Exploiting a Mass Assignment Vulnerability" src="../images/Pasted%20image%2020261219235936.png" /></p>
 <p>We appended candidate parameters (<code>admin=true&amp;balance=9999&amp;role=admin&amp;credit=9999&amp;store_credit=9999</code>) to the form submission:</p>
 <pre><code class="language-http">POST /my-account/change-email HTTP/2

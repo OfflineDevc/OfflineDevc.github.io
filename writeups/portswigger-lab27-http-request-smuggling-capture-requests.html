@@ -470,8 +470,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-identifying-the-post-postcomment-storage-sink">3.1 Identifying the <code>POST /post/comment</code> Storage Sink</h3>
-<p>We explored the blog application and verified that <code>POST /post/comment</code> stores and renders the <code>comment</code> parameter publicly on the post page.</p>
+<p>We explored the blog application and captured <code>POST /post/comment</code> in Burp Suite:</p>
 <p><img alt="Evidence 2 — Lab 27: HTTP Request Smuggling to Capture User Requests" src="../images/Pasted%20image%2020261227022234.png" /></p>
+<p>Submitting a test comment (<code>Hello</code>) confirmed that the <code>comment</code> parameter is persisted and rendered publicly on the blog post page:</p>
 <p><img alt="Evidence 3 — Lab 27: HTTP Request Smuggling to Capture User Requests" src="../images/Pasted%20image%2020261227022317.png" /></p>
 <h3 id="32-smuggling-post-postcomment-amp-calibrating-content-length">3.2 Smuggling <code>POST /post/comment</code> &amp; Calibrating <code>Content-Length</code></h3>
 <p>In <strong>Burp Repeater</strong> (switched to <strong>HTTP/1.1</strong> in Request attributes), we crafted a CL.TE smuggled request whose inner <code>POST /post/comment</code> ends with <code>comment=Hello+</code> and specifies <code>Content-Length: 780</code>:</p>

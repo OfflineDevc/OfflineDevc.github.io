@@ -471,8 +471,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-identifying-the-feedback-submission-vector">3.1 Identifying the Feedback Submission Vector</h3>
-<p>Upon accessing the target web server, we reviewed its functionality and navigated to the <strong>Feedback</strong> submission page.</p>
+<p>Upon accessing the target web server, we reviewed the storefront homepage and noticed the <strong>Submit feedback</strong> feature.</p>
 <p><img alt="Evidence 2 — Lab 14: Blind OS Command Injection (OOB Exfiltration)" src="../images/Pasted%20image%2020261222000248.png" /></p>
+<p>Navigating to the <strong>Submit feedback</strong> form showed inputs for <code>Name</code>, <code>Email</code>, <code>Subject</code>, and <code>Message</code>, making the <code>Email</code> field a prime candidate for backend mail command injection.</p>
 <p><img alt="Evidence 3 — Lab 14: Blind OS Command Injection (OOB Exfiltration)" src="../images/Pasted%20image%2020261222000353.png" /></p>
 <p>Submitting a test feedback form allowed us to capture <code>POST /feedback/submit</code> in Burp Suite Proxy and send it to Repeater.</p>
 <p><img alt="Evidence 4 — Lab 14: Blind OS Command Injection (OOB Exfiltration)" src="../images/Pasted%20image%2020261222000510.png" /></p>

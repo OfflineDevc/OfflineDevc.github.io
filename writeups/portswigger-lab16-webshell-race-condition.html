@@ -471,8 +471,9 @@
 <hr />
 <h2 id="3-exploitation-walkthrough">3. Exploitation Walkthrough</h2>
 <h3 id="31-authenticating-amp-capturing-uploadfetch-requests">3.1 Authenticating &amp; Capturing Upload/Fetch Requests</h3>
-<p>Upon accessing the target web server, we logged in with <code>wiener:peter</code> and navigated to the avatar upload form.</p>
+<p>Upon accessing the target web server, we reviewed the blog application and navigated to the account login page.</p>
 <p><img alt="Evidence 2 — Lab 16: Web Shell Upload via Race Condition" src="../images/Pasted%20image%2020261222005112.png" /></p>
+<p>After logging in with <code>wiener:peter</code>, we accessed the <strong>My Account</strong> page containing the <strong>Avatar</strong> upload form.</p>
 <p><img alt="Evidence 3 — Lab 16: Web Shell Upload via Race Condition" src="../images/Pasted%20image%2020261222005143.png" /></p>
 <p>We captured the <code>POST /my-account/avatar</code> upload request carrying <code>shell2.php</code>:</p>
 <pre><code class="language-http">POST /my-account/avatar HTTP/2
