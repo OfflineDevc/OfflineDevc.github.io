@@ -20,7 +20,7 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Internal** | THM | Linux (Ubuntu) | Hard | WordPress WPScan, Docker Container Pivot, Jenkins Hydra HTTP-POST, SSH Tunnel |
 | **Retro** | THM | Windows (Server 2016) | Hard | WordPress Credential Leak, Theme 404.php RCE, JuicyPotato Token Impersonation |
 
-### PortSwigger Web Security Academy (35 Labs — 2 Apprentice · 30 Practitioner · 3 Expert)
+### PortSwigger Web Security Academy (40 Labs — 2 Apprentice · 35 Practitioner · 3 Expert)
 
 | Lab | Category | Difficulty | Key Attack Vectors & Techniques |
 |---|---|---|---|
@@ -59,6 +59,11 @@ A minimal dark-themed GitHub Pages site showcasing CTF writeups from TryHackMe a
 | **Lab 33: Cross-Site WebSocket Hijacking** | WebSockets | Practitioner | Missing CSRF/Origin Check on `/chat` → Collaborator Chat Exfiltration |
 | **Lab 34: Modifying Serialized Data Types** | Deserialization | Practitioner | PHP Type Juggling (`access_token: i:0;`) on `User` Cookie → Admin Takeover |
 | **Lab 35: Java Deserialization (Apache Commons)** | Deserialization | Practitioner | `ysoserial` `CommonsCollections4` Gadget Chain → RCE (`rm morale.txt`) |
+| **Lab 36: Basic SSTI (Code Context)** | SSTI | Practitioner | Tornado `7*7}}` Escape + `os.popen` RCE (`rm morale.txt`) |
+| **Lab 37: SSTI via User-Supplied Objects** | SSTI | Practitioner | Django Context Object Fuzzing (`settings`) → `SECRET_KEY` Leak |
+| **Lab 38: Web Cache Poisoning (Unkeyed Header)** | Cache Poisoning | Practitioner | `X-Forwarded-Host` Injection on `GET /` → Malicious `tracking.js` |
+| **Lab 39: Parameter Cloaking** | Cache Poisoning | Practitioner | `utm_content` + Rails `;callback=alert(1)` → Poisoned `geolocate.js` |
+| **Lab 40: Info Disclosure in Version Control** | Info Disclosure | Practitioner | Exposed `/.git/` Download → `git show` Hard-Coded `ADMIN_PASSWORD` |
 
 ## Author Profiles
 

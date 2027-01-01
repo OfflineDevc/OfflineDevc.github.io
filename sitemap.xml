@@ -43,6 +43,11 @@
   <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab33-cross-site-websocket-hijacking.html</loc></url>
   <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab34-modifying-serialized-data-types.html</loc></url>
   <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab35-java-deserialization-apache-commons.html</loc></url>
+  <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab36-ssti-code-context.html</loc></url>
+  <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab37-ssti-information-disclosure-objects.html</loc></url>
+  <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab38-web-cache-poisoning-unkeyed-header.html</loc></url>
+  <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab39-parameter-cloaking.html</loc></url>
+  <url><loc>https://offlinedevc.github.io/writeups/portswigger-lab40-info-disclosure-version-control.html</loc></url>
   <url><loc>https://offlinedevc.github.io/writeups/relevant.html</loc></url>
   <url><loc>https://offlinedevc.github.io/writeups/retro.html</loc></url>
   <url><loc>https://offlinedevc.github.io/writeups/silent-monitor.html</loc></url>
